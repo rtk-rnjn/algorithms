@@ -14,7 +14,7 @@ int enqueue(Queue *queue, int value)
     if (queue->size == queue->capacity)
     {
         int next_capacity = queue->capacity * 2;
-        int *expanded = malloc((size_t)next_capacity * sizeof(int));
+        int *expanded = (int *)malloc((size_t)next_capacity * sizeof(int));
         if (expanded == NULL)
         {
             return 0;
@@ -48,7 +48,7 @@ int dequeue(Queue *queue, int *value)
 
 int main(void)
 {
-    Queue queue = {malloc(4 * sizeof(int)), 4, 0, 0};
+    Queue queue = {(int *)malloc(4 * sizeof(int)), 4, 0, 0};
     int value;
     enqueue(&queue, 1);
     enqueue(&queue, 2);

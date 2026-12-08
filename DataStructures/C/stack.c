@@ -13,7 +13,7 @@ int push(Stack *stack, int value)
     if (stack->size == stack->capacity)
     {
         int next_capacity = stack->capacity * 2;
-        int *expanded = realloc(stack->items, (size_t)next_capacity * sizeof(int));
+        int *expanded = (int *)realloc(stack->items, (size_t)next_capacity * sizeof(int));
         if (expanded == NULL)
         {
             return 0;
@@ -37,7 +37,7 @@ int pop(Stack *stack, int *value)
 
 int main(void)
 {
-    Stack stack = {malloc(4 * sizeof(int)), 0, 4};
+    Stack stack = {(int *)malloc(4 * sizeof(int)), 0, 4};
     int value;
     push(&stack, 10);
     push(&stack, 20);

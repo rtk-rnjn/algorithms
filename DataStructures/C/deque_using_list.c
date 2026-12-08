@@ -16,7 +16,7 @@ typedef struct
 
 void add_front(Deque *deque, int value)
 {
-    Node *node = malloc(sizeof(Node));
+    Node *node = (Node *)malloc(sizeof(Node));
     node->value = value;
     node->previous = NULL;
     node->next = deque->front;
@@ -33,7 +33,7 @@ void add_front(Deque *deque, int value)
 
 void add_rear(Deque *deque, int value)
 {
-    Node *node = malloc(sizeof(Node));
+    Node *node = (Node *)malloc(sizeof(Node));
     node->value = value;
     node->next = NULL;
     node->previous = deque->rear;

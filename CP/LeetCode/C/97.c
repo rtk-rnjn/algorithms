@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,7 +11,7 @@ bool isInterleave(char *first, char *second, char *target)
     {
         return false;
     }
-    bool *possible = calloc(secondLength + 1, sizeof(bool));
+    bool *possible = (bool *)calloc(secondLength + 1, sizeof(bool));
     possible[0] = true;
     for (size_t column = 1; column <= secondLength; column++)
     {
@@ -29,4 +30,17 @@ bool isInterleave(char *first, char *second, char *target)
     bool result = possible[secondLength];
     free(possible);
     return result;
+}
+
+int main(void)
+{
+    char first[] = "aabcc";
+    char second[] = "dbbca";
+    char valid[] = "aadbbcbcac";
+    char invalid[] = "aadbbbaccc";
+    char empty[] = "";
+    assert(isInterleave(first, second, valid));
+    assert(!isInterleave(first, second, invalid));
+    assert(isInterleave(empty, empty, empty));
+    return 0;
 }

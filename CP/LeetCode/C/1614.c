@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -21,4 +22,13 @@ int maxDepth(char *value)
         }
     }
     return maximum;
+}
+
+int main(void)
+{
+    char expression[] = "(1+(2*3)+((8)/4))+1";
+    char plain[] = "1";
+    assert(maxDepth(expression) == 3);
+    assert(maxDepth(plain) == 0);
+    return 0;
 }

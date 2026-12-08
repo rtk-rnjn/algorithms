@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <string.h>
 
 int firstUniqChar(char *value)
@@ -16,4 +17,15 @@ int firstUniqChar(char *value)
         }
     }
     return -1;
+}
+
+int main(void)
+{
+    char first[] = "leetcode";
+    char second[] = "loveleetcode";
+    char none[] = "aabb";
+    assert(firstUniqChar(first) == 0);
+    assert(firstUniqChar(second) == 2);
+    assert(firstUniqChar(none) == -1);
+    return 0;
 }

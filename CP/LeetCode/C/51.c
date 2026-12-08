@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,13 +32,13 @@ static void saveBoard(SearchState *state)
     if (state->count == state->capacity)
     {
         state->capacity = state->capacity == 0 ? 4 : state->capacity * 2;
-        state->boards = realloc(state->boards, (size_t)state->capacity * sizeof(char **));
-        state->columnSizes = realloc(state->columnSizes, (size_t)state->capacity * sizeof(int));
+        state->boards = (char ***)realloc(state->boards, (size_t)state->capacity * sizeof(char **));
+        state->columnSizes = (int *)realloc(state->columnSizes, (size_t)state->capacity * sizeof(int));
     }
-    char **copy = malloc((size_t)state->size * sizeof(char *));
+    char **copy = (char **)malloc((size_t)state->size * sizeof(char *));
     for (int row = 0; row < state->size; row++)
     {
-        copy[row] = malloc((size_t)state->size + 1);
+        copy[row] = (char *)malloc((size_t)state->size + 1);
         memcpy(copy[row], state->board[row], (size_t)state->size + 1);
     }
     state->boards[state->count] = copy;
@@ -67,11 +68,11 @@ static void placeQueen(SearchState *state, int row)
 char ***solveNQueens(int size, int *returnSize, int **returnColumnSizes)
 {
     SearchState state = {size, 0, 0, NULL, NULL, NULL, NULL};
-    state.board = malloc((size_t)size * sizeof(char *));
-    state.columns = malloc((size_t)size * sizeof(int));
+    state.board = (char **)malloc((size_t)size * sizeof(char *));
+    state.columns = (int *)malloc((size_t)size * sizeof(int));
     for (int row = 0; row < size; row++)
     {
-        state.board[row] = malloc((size_t)size + 1);
+        state.board[row] = (char *)malloc((size_t)size + 1);
         memset(state.board[row], '.', (size_t)size);
         state.board[row][size] = '\0';
     }
@@ -81,4 +82,25 @@ char ***solveNQueens(int size, int *returnSize, int **returnColumnSizes)
     *returnSize = state.count;
     *returnColumnSizes = state.columnSizes;
     return state.boards;
+}
+
+int main(void)
+{
+    int solutionCount = 0;
+    int *columnSizes = NULL;
+    char ***boards = solveNQueens(4, &solutionCount, &columnSizes);
+    assert(solutionCount == 2);
+    for (int board = 0; board < solutionCount; board++)
+    {
+        assert(columnSizes[board] == 4);
+        for (int row = 0; row < columnSizes[board]; row++)
+        {
+            assert(strlen(boards[board][row]) == 4);
+            free(boards[board][row]);
+        }
+        free(boards[board]);
+    }
+    free(boards);
+    free(columnSizes);
+    return 0;
 }

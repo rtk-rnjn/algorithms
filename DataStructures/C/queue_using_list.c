@@ -15,7 +15,7 @@ typedef struct
 
 void enqueue(Queue *queue, int value)
 {
-    Node *node = malloc(sizeof(Node));
+    Node *node = (Node *)malloc(sizeof(Node));
     node->value = value;
     node->next = NULL;
     if (queue->rear == NULL)

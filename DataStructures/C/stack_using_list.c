@@ -14,7 +14,7 @@ typedef struct
 
 void push(Stack *stack, int value)
 {
-    Node *node = malloc(sizeof(Node));
+    Node *node = (Node *)malloc(sizeof(Node));
     node->value = value;
     node->next = stack->top;
     stack->top = node;
