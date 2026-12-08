@@ -1,4 +1,5 @@
 #include <limits.h>
+#include <stdio.h>
 
 unsigned long long factorial_tail_recursive(unsigned int number, unsigned long long result)
 {
@@ -11,4 +12,10 @@ unsigned long long factorial_tail_recursive(unsigned int number, unsigned long l
         return 0;
     }
     return factorial_tail_recursive(number - 1, result * number);
+}
+
+int main(void)
+{
+    printf("%llu\n", factorial_tail_recursive(5, 1));
+    return 0;
 }

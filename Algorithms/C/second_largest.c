@@ -1,5 +1,6 @@
 #include <limits.h>
 #include <stddef.h>
+#include <stdio.h>
 
 int second_largest(const int values[], size_t size)
 {
@@ -18,4 +19,12 @@ int second_largest(const int values[], size_t size)
         }
     }
     return second;
+}
+
+int main(void)
+{
+    const int values[] = {4, 5, 6, 7, 45, 8, 9, 8};
+    const size_t size = sizeof(values) / sizeof(values[0]);
+    printf("Second largest element: %d\n", second_largest(values, size));
+    return 0;
 }

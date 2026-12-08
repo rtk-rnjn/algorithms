@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 static bool is_sorted(const int values[], size_t size)
@@ -25,4 +26,14 @@ void bogo_sort(int values[], size_t size)
             values[other] = temporary;
         }
     }
+}
+
+int main(void)
+{
+    int values[] = {2, 1};
+    const size_t size = sizeof(values) / sizeof(values[0]);
+    srand(1);
+    bogo_sort(values, size);
+    printf("%d %d\n", values[0], values[1]);
+    return 0;
 }

@@ -1,5 +1,6 @@
 #include <limits.h>
 #include <stddef.h>
+#include <stdio.h>
 
 int largest_element(const int values[], size_t size)
 {
@@ -16,4 +17,12 @@ int largest_element(const int values[], size_t size)
         }
     }
     return largest;
+}
+
+int main(void)
+{
+    const int values[] = {-1, -11, 5, 6, 7, 9};
+    const size_t size = sizeof(values) / sizeof(values[0]);
+    printf("Largest element: %d\n", largest_element(values, size));
+    return 0;
 }
