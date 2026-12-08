@@ -2,16 +2,16 @@ name: Java Checkstyle
 
 on:
   push:
-    paths:
-      - "**/*.java"
-
+    paths: ["**/*.java", "checkstyle.xml"]
   pull_request:
-    paths:
-      - "**/*.java"
+    paths: ["**/*.java", "checkstyle.xml"]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  CHECKSTYLE_VERSION: "14.5.0"
 
 jobs:
   checkstyle:
@@ -22,38 +22,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Set up Java 17
-        uses: actions/setup-java@main
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
         with:
-          distribution: "adopt"
-          java-version: "17"
+          distribution: temurin
+          java-version: "25"
 
-      - name: Cache
-        uses: actions/cache@main
-        with:
-          path: checkstyle.jar
-          key: ${{ runner.os }}-checkstyle-${{ hashFiles('**/checkstyle.xml') }}
-          restore-keys: |
-            ${{ runner.os }}-checkstyle-
-
-      - name: Downloading CheckStyle (10.24.0)
+      - name: Download Checkstyle ${{ env.CHECKSTYLE_VERSION }}
         run: |
-          if [ ! -f ./checkstyle.jar ]; then
-            wget https://github.com/checkstyle/checkstyle/releases/download/checkstyle-10.24.0/checkstyle-10.24.0-all.jar -O ./checkstyle.jar
-          fi
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/checkstyle.jar" \
+            "https://github.com/checkstyle/checkstyle/releases/download/checkstyle-${CHECKSTYLE_VERSION}/checkstyle-${CHECKSTYLE_VERSION}-all.jar"
 
-      - name: Lint with CheckStyle
-        run: |
-          global_exitcode=0
-          for file in $(find . -name '*.java'); do
-            echo "Checking $file"
-            exitcode=0
-            java -jar ./checkstyle.jar -c ./checkstyle.xml $file > /dev/null 2>&1 || exitcode=$?
-            if [ $exitcode -ne 0 ]; then
-              java -jar ./checkstyle.jar -c ./checkstyle.xml $file
-              if [ $global_exitcode -eq 0 ]; then
-                global_exitcode=$exitcode
-              fi
-            fi
-          done
-          exit $global_exitcode
+      - name: Lint with Checkstyle
+        run: java -jar "$RUNNER_TEMP/checkstyle.jar" -c checkstyle.xml .
