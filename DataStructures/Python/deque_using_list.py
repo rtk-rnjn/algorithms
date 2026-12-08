@@ -12,7 +12,8 @@ class DequeException(Exception):
 class Deque(Generic[T]):
     def __init__(self, size: int) -> None:
         if size <= 0:
-            raise ValueError("size must be a positive integer")
+            message = "size must be a positive integer"
+            raise ValueError(message)
 
         self.size = size
         self.__deque: list[T | None] = [None] * size
@@ -37,7 +38,8 @@ class Deque(Generic[T]):
 
     def add_front(self, item: T) -> None:
         if self.is_full():
-            raise DequeException("Deque is full")
+            message = "Deque is full"
+            raise DequeException(message)
 
         self.__front = (self.__front - 1) % self.size
         self.__deque[self.__front] = item
@@ -45,7 +47,8 @@ class Deque(Generic[T]):
 
     def add_rear(self, item: T) -> None:
         if self.is_full():
-            raise DequeException("Deque is full")
+            message = "Deque is full"
+            raise DequeException(message)
 
         rear = (self.__front + self.__count) % self.size
         self.__deque[rear] = item
@@ -53,7 +56,8 @@ class Deque(Generic[T]):
 
     def remove_front(self) -> T:
         if self.is_empty():
-            raise DequeException("Deque is empty")
+            message = "Deque is empty"
+            raise DequeException(message)
 
         item = self.__deque[self.__front]
         self.__deque[self.__front] = None
@@ -64,7 +68,8 @@ class Deque(Generic[T]):
 
     def remove_rear(self) -> T:
         if self.is_empty():
-            raise DequeException("Deque is empty")
+            message = "Deque is empty"
+            raise DequeException(message)
 
         rear = (self.__front + self.__count - 1) % self.size
         item = self.__deque[rear]
@@ -75,13 +80,15 @@ class Deque(Generic[T]):
 
     def peek_front(self) -> T:
         if self.is_empty():
-            raise DequeException("Deque is empty")
+            message = "Deque is empty"
+            raise DequeException(message)
 
         return self.__deque[self.__front]  # type: ignore
 
     def peek_rear(self) -> T:
         if self.is_empty():
-            raise DequeException("Deque is empty")
+            message = "Deque is empty"
+            raise DequeException(message)
 
         rear = (self.__front + self.__count - 1) % self.size
         return self.__deque[rear]  # type: ignore

@@ -52,7 +52,7 @@ def view(subpath: str):
         code=code,
         css=css,
         code_querystring=urllib.parse.quote(result.code),
-        pythontutor_url=get_pythontutor_url(result.code, subpath.split(".")[-1]),
+        pythontutor_url=get_pythontutor_url(result.code, subpath.rsplit(".", 1)[-1]),
     )
 
 
@@ -65,7 +65,7 @@ def code_to_html(code: str, filename: str) -> tuple[str, str]:
         "js": pygments.lexers.JavascriptLexer,
     }
 
-    lexer = lang_tp_lex.get(filename.split(".")[-1], pygments.lexers.TextLexer)
+    lexer = lang_tp_lex.get(filename.rsplit(".", 1)[-1], pygments.lexers.TextLexer)
     formatter = HtmlFormatter(style="colorful")
     return pygments.highlight(code, lexer(), formatter), formatter.get_style_defs()
 
@@ -79,7 +79,7 @@ async def tio_route():
     if result is None:
         return "File not found", 404
 
-    lang = path.split(".")[-1]
+    lang = path.rsplit(".", 1)[-1]
     code = result.code
 
     tio.init(lang, code)

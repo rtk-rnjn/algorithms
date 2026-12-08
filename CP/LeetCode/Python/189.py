@@ -1,5 +1,7 @@
 # 189. Rotate Array
 
+from collections import deque
+
 
 class Solution:
     def rotate(self, nums: list[int], k: int) -> None:
@@ -14,7 +16,6 @@ class Solution:
         if k == 0:
             return
 
-        from collections import deque
 
         dq = deque(nums)
         dq.rotate(k)
