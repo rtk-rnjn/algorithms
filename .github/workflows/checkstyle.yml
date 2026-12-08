@@ -3,11 +3,11 @@ name: Java Checkstyle
 on:
   push:
     paths:
-      - '**/*.java'
+      - "**/*.java"
 
   pull_request:
     paths:
-      - '**/*.java'
+      - "**/*.java"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -20,13 +20,13 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@main
+        uses: actions/checkout@v7
 
       - name: Set up Java 17
         uses: actions/setup-java@main
         with:
-          distribution: 'adopt'
-          java-version: '17'
+          distribution: "adopt"
+          java-version: "17"
 
       - name: Cache
         uses: actions/cache@main

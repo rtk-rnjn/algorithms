@@ -2,16 +2,11 @@ name: C++ Memory Checker
 
 on:
   push:
-    branches: [ main ]
-    paths:
-      - '**/*.cpp'
-      - '**/*.c'
-
+    branches: [main]
+    paths: ["**/*.cpp", "**/*.c"]
   pull_request:
-    branches: [ main ]
-    paths:
-      - '**/*.cpp'
-      - '**/*.c'
+    branches: [main]
+    paths: ["**/*.cpp", "**/*.c"]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,41 +14,54 @@ concurrency:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@main
+        uses: actions/checkout@v7
 
-      - name: Install build essentials and valgrind
+      - name: Install valgrind
         run: |
-          sudo apt update
-          sudo apt install -y build-essential valgrind
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends valgrind
 
-      - name: Valgrind version
-        run: valgrind --version
-
-      - name: Compile C/C++ Codes
+      - name: Build and memory-check (parallel)
+        shell: bash
         run: |
-          for file in $(find . -name "*.c" -o -name "*.cpp"); do
-            echo "Compiling $file"
-            g++ -Wall -Wextra -Wpedantic -Werror -o ${file%.*}.out $file
-          done
+          logdir="$RUNNER_TEMP/memcheck"
+          mkdir -p "$logdir"
+          export logdir
 
-      - name: Run memory check
-        run: |
-          global_exitcode=0
-          for file in $(find . -name "*.out"); do
-            echo "Checking $file"
-            exitcode=0
-            valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1 --tool=memcheck --vgdb=yes --track-origins=yes -s $file > /dev/null 2>&1 || exitcode=$?
-            if [ $exitcode -ne 0 ]; then
-              echo "Memory check failed for $file"
-              valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1 --tool=memcheck --vgdb=yes --track-origins=yes -s $file
-              if [ $global_exitcode -eq 0 ]; then
-                global_exitcode=$exitcode
-              fi
+          check() {
+            src="$1"
+            bin="${src%.*}.out"
+            log="$logdir/$(echo "$src" | tr '/' '_').log"
+
+            if ! g++ -g -Wall -Wextra -Wpedantic -Werror -o "$bin" "$src" >"$log" 2>&1; then
+              echo "COMPILE FAILED: $src"; touch "$log.fail"; return 0
             fi
+
+            # Fast pass: no origin tracking, no gdbserver, stdin closed
+            if ! valgrind --leak-check=full --error-exitcode=1 --vgdb=no \
+                 "$bin" >/dev/null 2>&1 </dev/null; then
+              echo "MEMCHECK FAILED: $src"
+              # Slow, detailed rerun only for files that actually failed
+              valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes \
+                --error-exitcode=1 --vgdb=no -s "$bin" >"$log" 2>&1 </dev/null
+              touch "$log.fail"
+            fi
+          }
+          export -f check
+
+          find . \( -name "*.c" -o -name "*.cpp" \) -print0 \
+            | xargs -0 -P "$(nproc)" -I{} bash -c 'check "$1"' _ {}
+
+          status=0
+          for f in "$logdir"/*.fail; do
+            [ -e "$f" ] || continue
+            echo "::group::${f%.fail}"
+            cat "${f%.fail}"
+            echo "::endgroup::"
+            status=1
           done
-          exit $global_exitcode
+          exit $status

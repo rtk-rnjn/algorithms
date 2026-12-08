@@ -2,16 +2,16 @@ name: JavaScript Linting
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
-      - '**/*.js'
-      - '**/*.jsx'
+      - "**/*.js"
+      - "**/*.jsx"
 
   pull_request:
-    branches: [ main ]
+    branches: [main]
     paths:
-      - '**/*.js'
-      - '**/*.jsx'
+      - "**/*.js"
+      - "**/*.jsx"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,31 +19,30 @@ concurrency:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@main
+      - uses: actions/checkout@v7
 
-    - name: Set up Node.js
-      uses: actions/setup-node@main
-      with:
-        node-version: 20
+      - name: Set up Node.js
+        uses: actions/setup-node@main
+        with:
+          node-version: 20
 
-    - name: Cache
-      uses: actions/cache@main
-      with:
-        path: ~/.npm
-        key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
-        restore-keys: |
-          ${{ runner.os }}-npm-
+      - name: Cache
+        uses: actions/cache@main
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
 
-    - name: Install dependencies
-      run: |
-        npm install
-        npm install -g eslint
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install -g eslint
 
-    - name: Lint with ESLint
-      run: |
-        eslint .
-        eslint .
+      - name: Lint with ESLint
+        run: |
+          eslint .
+          eslint .

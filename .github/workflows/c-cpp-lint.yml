@@ -2,16 +2,11 @@ name: C/C++ Syntax Checker
 
 on:
   push:
-    branches: [ main ]
-    paths:
-      - '**/*.c'
-      - '**/*.cpp'
-
+    branches: [main]
+    paths: ["**/*.c", "**/*.cpp"]
   pull_request:
-    branches: [ main ]
-    paths:
-      - '**/*.c'
-      - '**/*.cpp'
+    branches: [main]
+    paths: ["**/*.c", "**/*.cpp"]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,65 +14,61 @@ concurrency:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@main
+        uses: actions/checkout@v7
 
-      - name: Install build essentials (if needed)
+      - name: Tool versions
         run: |
-          sudo apt update
-          sudo apt install -y build-essential
+          gcc --version | head -n1
+          clang-tidy --version
 
-      - name: Run syntax check for C codes
+      - name: Syntax check and clang-tidy (parallel)
+        shell: bash
         run: |
-            for file in $(find . -name "*.c"); do
-                echo "Checking $file"
-                exitcode=0
-                gcc -fsyntax-only "$file" || exitcode=$?
-                if [ $exitcode -ne 0 ]; then
-                    echo "Syntax check failed for $file"
-                    return 1
-                fi
-            done
+          logdir="$RUNNER_TEMP/lint"
+          mkdir -p "$logdir"
+          export logdir
 
-      - name: Run syntax check for C++ codes
-        run: |
-            for file in $(find . -name "*.cpp"); do
-                echo "Checking $file"
-                exitcode=0
-                g++ -fsyntax-only $file || exitcode=$?
-                if [ $exitcode -ne 0 ]; then
-                    echo "Syntax check failed for $file"
-                    exit 1
-                fi
-            done
+          check() {
+            src="$1"
+            log="$logdir/$(echo "$src" | tr '/' '_').log"
+            failed=0
 
-      - name: Install clang-tidy and other tools
-        run: |
-          sudo apt update
-          sudo apt install -y clang-tidy clang-format clang-tools clang clangd cmake
-      
-      - name: Check clang-tidy, clang-format
-        run: |
-            clang-tidy --version && clang-format --version
-      
-      - name: Run clang-tidy for C/CPP codes
-        run: |
-            global_exitcode=0
-            for file in $(find . -name "*.c" -o -name "*.cpp"); do
-                echo "Running clang-tidy for $file"
-                exitcode=0
-                clang-tidy $file -config-file='./.clang-tidy' --quiet & > /dev/null 2>&1 || exitcode=$?
-                if [ $exitcode -ne 0 ]; then
-                    echo "clang-tidy failed for $file"
-                    clang-tidy $file -config-file='./.clang-tidy'
-                    if [ $global_exitcode -eq 0 ]; then
-                        global_exitcode=1
-                    fi
-                fi
-            done
-            exit $global_exitcode
+            case "$src" in
+              *.c) cc=gcc ;;
+              *)   cc=g++ ;;
+            esac
 
+            {
+              echo "== $src"
+              if ! "$cc" -fsyntax-only "$src"; then
+                echo "SYNTAX CHECK FAILED"; failed=1
+              fi
+              if ! clang-tidy --quiet --config-file=./.clang-tidy "$src"; then
+                echo "CLANG-TIDY FAILED"; failed=1
+              fi
+            } >"$log" 2>&1
+
+            if [ "$failed" -eq 1 ]; then
+              echo "FAILED: $src"
+              touch "$log.fail"
+            fi
+            return 0
+          }
+          export -f check
+
+          find . \( -name "*.c" -o -name "*.cpp" \) -print0 \
+            | xargs -0 -P "$(nproc)" -I{} bash -c 'check "$1"' _ {}
+
+          status=0
+          for f in "$logdir"/*.fail; do
+            [ -e "$f" ] || continue
+            echo "::group::${f%.fail}"
+            cat "${f%.fail}"
+            echo "::endgroup::"
+            status=1
+          done
+          exit $status

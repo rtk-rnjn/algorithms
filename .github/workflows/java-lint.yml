@@ -2,33 +2,60 @@ name: Java Syntax Checker
 
 on:
   push:
-    branches: [ main ]
-    paths:
-      - '**/*.java'
-
+    branches: [main]
+    paths: ["**/*.java"]
   pull_request:
-    branches: [ main ]
-    paths:
-      - '**/*.java'
+    branches: [main]
+    paths: ["**/*.java"]
 
 concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@main
+        uses: actions/checkout@v7
 
-      - name: Set up Java 17
-        uses: actions/setup-java@main
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
         with:
-          distribution: 'adopt'
-          java-version: '17'
+          distribution: temurin
+          java-version: "25"
 
-      - name: Check Java Syntax
-        run: find . -name '*.java' -exec javac -Xlint:all -Xdiags:verbose -d temp/ {} \;
+      - name: Check Java syntax (parallel)
+        shell: bash
+        run: |
+          logdir="$RUNNER_TEMP/javac"
+          mkdir -p "$logdir"
+          export logdir
+
+          check() {
+            src="$1"
+            log="$logdir/$(echo "$src" | tr '/' '_').log"
+            out="$(mktemp -d)"
+            if ! javac -Xlint:all -Xdiags:verbose -d "$out" "$src" >"$log" 2>&1; then
+              echo "FAILED: $src"
+              touch "$log.fail"
+            fi
+            rm -rf "$out"
+          }
+          export -f check
+
+          find . -name '*.java' -print0 \
+            | xargs -0 -P "$(nproc)" -I{} bash -c 'check "$1"' _ {}
+
+          status=0
+          for log in "$logdir"/*.log; do
+            [ -e "$log" ] || continue
+            if [ -e "$log.fail" ]; then status=1; fi
+            if [ -s "$log" ]; then
+              echo "::group::${log##*/}"
+              cat "$log"
+              echo "::endgroup::"
+            fi
+          done
+          exit $status
