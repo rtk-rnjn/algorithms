@@ -1,10 +1,22 @@
 final class ReverseLinkedList {
     public static final class Node {
-        public final int value;
-        public Node next;
+        private final int value;
+        private Node next;
 
-        public Node(final int nodeValue) {
+        Node(final int nodeValue) {
             value = nodeValue;
+        }
+
+        public int getValue() {
+            return value;
+        }
+
+        public Node getNext() {
+            return next;
+        }
+
+        public void setNext(final Node following) {
+            next = following;
         }
     }
 
@@ -12,8 +24,8 @@ final class ReverseLinkedList {
         Node previous = null;
         Node current = head;
         while (current != null) {
-            final Node following = current.next;
-            current.next = previous;
+            final Node following = current.getNext();
+            current.setNext(previous);
             previous = current;
             current = following;
         }
@@ -22,8 +34,8 @@ final class ReverseLinkedList {
 
     public static void main(final String[] args) {
         final Node head = new Node(1);
-        head.next = new Node(2);
-        head.next.next = new Node(3);
-        System.out.println(reverse(head).value);
+        head.setNext(new Node(2));
+        head.getNext().setNext(new Node(3));
+        System.out.println(reverse(head).getValue());
     }
 }

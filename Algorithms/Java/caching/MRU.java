@@ -5,7 +5,7 @@ final class MRUCache {
     private final int capacity;
     private final LinkedHashMap<Integer, Integer> values = new LinkedHashMap<>(16, 0.75f, true);
 
-    public MRUCache(final int maximumSize) {
+    MRUCache(final int maximumSize) {
         if (maximumSize <= 0) {
             throw new IllegalArgumentException("capacity must be positive");
         }

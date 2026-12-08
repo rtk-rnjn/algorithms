@@ -1,10 +1,22 @@
 final class Solution {
     public static final class ListNode {
-        public int val;
-        public ListNode next;
+        private final int val;
+        private ListNode next;
 
-        public ListNode(final int value) {
+        ListNode(final int value) {
             val = value;
+        }
+
+        public int getVal() {
+            return val;
+        }
+
+        public ListNode getNext() {
+            return next;
+        }
+
+        public void setNext(final ListNode following) {
+            next = following;
         }
     }
 
@@ -14,16 +26,16 @@ final class Solution {
         final ListNode sentinel = new ListNode(0);
         ListNode tail = sentinel;
         while (left != null && right != null) {
-            if (left.val <= right.val) {
-                tail.next = left;
-                left = left.next;
+            if (left.getVal() <= right.getVal()) {
+                tail.setNext(left);
+                left = left.getNext();
             } else {
-                tail.next = right;
-                right = right.next;
+                tail.setNext(right);
+                right = right.getNext();
             }
-            tail = tail.next;
+            tail = tail.getNext();
         }
-        tail.next = left == null ? right : left;
-        return sentinel.next;
+        tail.setNext(left == null ? right : left);
+        return sentinel.getNext();
     }
 }

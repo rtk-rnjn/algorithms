@@ -1,6 +1,6 @@
 class PrimeNumber {
 
-    public static boolean isPrime(int number) {
+    public static boolean isPrime(final int number) {
         if (number <= 1) {
             return false;
         }
@@ -24,7 +24,7 @@ class PrimeNumber {
         return true;
     }
 
-    public static void main(String[] args) {
+    public static void main(final String[] args) {
         System.out.println(isPrime(11)); // true
         System.out.println(isPrime(12)); // false
     }
