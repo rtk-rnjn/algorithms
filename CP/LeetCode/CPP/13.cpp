@@ -1,6 +1,7 @@
 // 13. Roman to Integer
 
 #include <iostream>
+#include <cassert>
 #include <unordered_map>
 #include <string>
 
@@ -33,6 +34,8 @@ public:
 int main()
 {
     Solution s;
+    assert(s.romanToInt("MCMXCIV") == 1994);
+    assert(s.romanToInt("LVIII") == 58);
     cout << s.romanToInt("MCMXCIV");
     return 0;
 }

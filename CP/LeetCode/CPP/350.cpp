@@ -1,6 +1,7 @@
 // 350. Intersection of Two Arrays II
 
 #include <bits/stdc++.h>
+#include <cassert>
 #include <iostream>
 
 using namespace std;
@@ -46,6 +47,7 @@ int main()
 
     Solution testcase;
     vector<int> result = testcase.intersect(nums1, nums2);
+    assert(result == vector<int>({2, 2}));
     for (const auto &i : result)
     {
         cout << i << " ";

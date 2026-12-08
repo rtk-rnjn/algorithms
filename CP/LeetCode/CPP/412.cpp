@@ -1,6 +1,7 @@
 // 412. Fizz Buzz
 
 #include <bits/stdc++.h>
+#include <cassert>
 #include <iostream>
 
 using namespace std;
@@ -38,6 +39,10 @@ int main()
 {
     Solution s;
     vector<string> result = s.fizzBuzz(15);
+    assert(result.size() == 15);
+    assert(result[2] == "Fizz");
+    assert(result[4] == "Buzz");
+    assert(result[14] == "FizzBuzz");
     for (const auto &i : result)
     {
         cout << i << " ";

@@ -1,6 +1,7 @@
 // 4. Median of Two Sorted Arrays
 
 #include <iostream>
+#include <cassert>
 #include <vector>
 
 using namespace std;
@@ -61,18 +62,23 @@ int main()
     Solution solution;
     vector<int> nums1 = {1, 3};
     vector<int> nums2 = {2};
+    assert(solution.findMedianSortedArrays(nums1, nums2) == 2.0);
     cout << solution.findMedianSortedArrays(nums1, nums2) << endl;
     nums1 = {1, 2};
     nums2 = {3, 4};
+    assert(solution.findMedianSortedArrays(nums1, nums2) == 2.5);
     cout << solution.findMedianSortedArrays(nums1, nums2) << endl;
     nums1 = {0, 0};
     nums2 = {0, 0};
+    assert(solution.findMedianSortedArrays(nums1, nums2) == 0.0);
     cout << solution.findMedianSortedArrays(nums1, nums2) << endl;
     nums1 = {};
     nums2 = {1};
+    assert(solution.findMedianSortedArrays(nums1, nums2) == 1.0);
     cout << solution.findMedianSortedArrays(nums1, nums2) << endl;
     nums1 = {2};
     nums2 = {};
+    assert(solution.findMedianSortedArrays(nums1, nums2) == 2.0);
     cout << solution.findMedianSortedArrays(nums1, nums2) << endl;
     return 0;
 }

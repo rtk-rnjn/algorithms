@@ -1,6 +1,7 @@
 // 20. Valid Parentheses
 
 #include <iostream>
+#include <cassert>
 #include <stack>
 #include <string>
 #include <unordered_map>
@@ -43,6 +44,8 @@ public:
 int main()
 {
     Solution s;
+    assert(!s.isValid("[](])"));
+    assert(s.isValid("([]{})"));
     cout << s.isValid("[](])");
     return 0;
 }

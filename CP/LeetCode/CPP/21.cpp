@@ -1,6 +1,8 @@
 // 21. Merge Two Sorted Lists
 
+#include <cassert>
 #include <iostream>
+#include <vector>
 
 using namespace std;
 
@@ -111,7 +113,16 @@ int main()
     list5->next = list6;
     ListNode *mergedHead = s.mergeTwoLists(list1, list4);
 
+    const vector<int> expected = {1, 1, 2, 2, 3, 3};
     ListNode *temp = mergedHead;
+    for (int value : expected)
+    {
+        assert(temp != nullptr && temp->val == value);
+        temp = temp->next;
+    }
+    assert(temp == nullptr);
+
+    temp = mergedHead;
     while (temp != nullptr)
     {
         cout << temp->val << " ";

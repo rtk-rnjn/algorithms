@@ -1,6 +1,7 @@
 // Longest common prefix
 
 #include <iostream>
+#include <cassert>
 #include <string>
 #include <vector>
 
@@ -53,6 +54,7 @@ int main()
 {
     Solution s;
     vector<string> strs = {"flower", "flow", "flight"};
+    assert(s.longestCommonPrefix(strs) == "fl");
     cout << s.longestCommonPrefix(strs);
     return 0;
 }

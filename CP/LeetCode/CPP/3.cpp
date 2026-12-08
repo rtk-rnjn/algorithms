@@ -1,6 +1,7 @@
 // 3. Longest Substring Without Repeating Characters
 
 #include <iostream>
+#include <cassert>
 #include <string>
 #include <vector>
 
@@ -50,6 +51,8 @@ int main()
 {
     Solution s;
     cout << s.lengthOfLongestSubstring("abcabcbb") << endl;
+    assert(s.lengthOfLongestSubstring("abcabcbb") == 3);
+    assert(s.lengthOfLongestSubstring("bbbbb") == 1);
 
     return 0;
 }

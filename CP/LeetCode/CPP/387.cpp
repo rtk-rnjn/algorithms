@@ -1,6 +1,7 @@
 // 387.First Unique Character in a String
 
 // #include <bits/stdc++.h>
+#include <cassert>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -47,6 +48,9 @@ int main()
 
     Solution testcase;
     int result = testcase.firstUniqChar(s);
+    assert(result == 0);
+    assert(testcase.firstUniqChar("loveleetcode") == 2);
+    assert(testcase.firstUniqChar("aabb") == -1);
     cout << result << endl;
     return 0;
 }
