@@ -1,3 +1,4 @@
+#include <cassert>
 #include <string>
 #include <vector>
 
@@ -32,3 +33,12 @@ public:
         return result;
     }
 };
+
+int main()
+{
+    const std::vector<std::string> expected = {"ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf"};
+    Solution solution;
+    assert(solution.letterCombinations("23") == expected);
+    assert(solution.letterCombinations("").empty());
+    return 0;
+}

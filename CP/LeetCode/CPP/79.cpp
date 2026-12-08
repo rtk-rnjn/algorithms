@@ -1,3 +1,4 @@
+#include <cassert>
 #include <string>
 #include <vector>
 
@@ -27,3 +28,17 @@ public:
         return false;
     }
 };
+
+int main()
+{
+    std::vector<std::vector<char>> board = {
+        {'A', 'B', 'C', 'E'},
+        {'S', 'F', 'C', 'S'},
+        {'A', 'D', 'E', 'E'},
+    };
+    Solution solution;
+    assert(solution.exist(board, "ABCCED"));
+    assert(solution.exist(board, "SEE"));
+    assert(!solution.exist(board, "ABCB"));
+    return 0;
+}

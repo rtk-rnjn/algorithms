@@ -1,3 +1,4 @@
+#include <cassert>
 #include <string>
 #include <vector>
 
@@ -29,3 +30,13 @@ public:
         return match.back().back();
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(!solution.isMatch("aa", "a"));
+    assert(solution.isMatch("aa", "a*"));
+    assert(solution.isMatch("aab", "c*a*b"));
+    assert(!solution.isMatch("mississippi", "mis*is*p*."));
+    return 0;
+}

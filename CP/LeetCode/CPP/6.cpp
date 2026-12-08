@@ -1,3 +1,4 @@
+#include <cassert>
 #include <string>
 #include <vector>
 
@@ -22,3 +23,12 @@ public:
         return result;
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.convert("PAYPALISHIRING", 3) == "PAHNAPLSIIGYIR");
+    assert(solution.convert("PAYPALISHIRING", 4) == "PINALSIGYAHRPI");
+    assert(solution.convert("A", 1) == "A");
+    return 0;
+}

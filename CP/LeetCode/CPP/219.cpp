@@ -1,3 +1,4 @@
+#include <cassert>
 #include <unordered_map>
 #include <vector>
 
@@ -16,3 +17,12 @@ public:
         return false;
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.containsNearbyDuplicate({1, 2, 3, 1}, 3));
+    assert(solution.containsNearbyDuplicate({1, 0, 1, 1}, 1));
+    assert(!solution.containsNearbyDuplicate({1, 2, 3, 1}, 2));
+    return 0;
+}

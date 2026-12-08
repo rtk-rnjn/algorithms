@@ -1,3 +1,4 @@
+#include <cassert>
 #include <vector>
 
 class Solution
@@ -26,3 +27,12 @@ public:
         return result;
     }
 };
+
+int main()
+{
+    const auto combinations = Solution().combine(4, 2);
+    assert(combinations.size() == 6);
+    assert(combinations.front() == std::vector<int>({1, 2}));
+    assert(combinations.back() == std::vector<int>({3, 4}));
+    return 0;
+}

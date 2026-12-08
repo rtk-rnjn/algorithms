@@ -1,3 +1,4 @@
+#include <cassert>
 #include <vector>
 
 class Solution
@@ -15,3 +16,11 @@ public:
         return candidate;
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.majorityElement({3, 2, 3}) == 3);
+    assert(solution.majorityElement({2, 2, 1, 1, 1, 2, 2}) == 2);
+    return 0;
+}

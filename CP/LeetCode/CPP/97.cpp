@@ -1,3 +1,4 @@
+#include <cassert>
 #include <string>
 #include <vector>
 
@@ -20,3 +21,12 @@ public:
         return possible.back();
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.isInterleave("aabcc", "dbbca", "aadbbcbcac"));
+    assert(!solution.isInterleave("aabcc", "dbbca", "aadbbbaccc"));
+    assert(solution.isInterleave("", "", ""));
+    return 0;
+}

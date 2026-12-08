@@ -1,3 +1,4 @@
+#include <cassert>
 #include <vector>
 
 class Solution
@@ -10,3 +11,12 @@ public:
         return true;
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.isArraySpecial({1, 2, 3, 4}));
+    assert(!solution.isArraySpecial({4, 3, 1, 6}));
+    assert(solution.isArraySpecial({}));
+    return 0;
+}

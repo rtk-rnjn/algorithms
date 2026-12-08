@@ -1,3 +1,4 @@
+#include <cassert>
 #include <string>
 
 class Solution
@@ -21,3 +22,12 @@ public:
         return value;
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.countAndSay(1) == "1");
+    assert(solution.countAndSay(4) == "1211");
+    assert(solution.countAndSay(5) == "111221");
+    return 0;
+}

@@ -1,3 +1,4 @@
+#include <cassert>
 #include <vector>
 
 class Solution
@@ -16,3 +17,11 @@ public:
         return values[left];
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.findMin({3, 4, 5, 1, 2}) == 1);
+    assert(solution.findMin({11}) == 11);
+    return 0;
+}

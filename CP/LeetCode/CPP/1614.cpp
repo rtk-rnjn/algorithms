@@ -1,3 +1,4 @@
+#include <cassert>
 #include <algorithm>
 #include <string>
 
@@ -16,3 +17,11 @@ public:
         return maximum;
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.maxDepth("(1+(2*3)+((8)/4))+1") == 3);
+    assert(solution.maxDepth("1") == 0);
+    return 0;
+}

@@ -1,3 +1,5 @@
+#include <cassert>
+
 struct TreeNode
 {
     int val;
@@ -19,3 +21,15 @@ public:
         return 1 + (left > right ? left : right);
     }
 };
+
+int main()
+{
+    TreeNode root(3);
+    TreeNode left(9);
+    TreeNode right(20);
+    root.left = &left;
+    root.right = &right;
+    assert(Solution().maxDepth(&root) == 2);
+    assert(Solution().maxDepth(nullptr) == 0);
+    return 0;
+}

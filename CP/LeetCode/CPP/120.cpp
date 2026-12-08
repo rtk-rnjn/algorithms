@@ -1,3 +1,4 @@
+#include <cassert>
 #include <algorithm>
 #include <vector>
 
@@ -13,3 +14,10 @@ public:
         return totals[0];
     }
 };
+
+int main()
+{
+    const std::vector<std::vector<int>> triangle = {{2}, {3, 4}, {6, 5, 7}, {4, 1, 8, 3}};
+    assert(Solution().minimumTotal(triangle) == 11);
+    return 0;
+}

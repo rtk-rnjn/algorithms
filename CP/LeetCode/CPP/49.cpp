@@ -1,3 +1,4 @@
+#include <cassert>
 #include <algorithm>
 #include <string>
 #include <unordered_map>
@@ -21,3 +22,17 @@ public:
         return result;
     }
 };
+
+int main()
+{
+    const std::vector<std::string> words = {"eat", "tea", "tan", "ate", "nat", "bat"};
+    const auto groups = Solution().groupAnagrams(words);
+    size_t word_count = 0;
+    for (const auto &group : groups)
+    {
+        word_count += group.size();
+    }
+    assert(groups.size() == 3);
+    assert(word_count == words.size());
+    return 0;
+}

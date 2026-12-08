@@ -1,3 +1,4 @@
+#include <cassert>
 #include <string>
 #include <vector>
 
@@ -41,3 +42,11 @@ public:
         return result;
     }
 };
+
+int main()
+{
+    const auto boards = Solution().solveNQueens(4);
+    assert(boards.size() == 2);
+    assert(Solution().solveNQueens(1) == std::vector<std::vector<std::string>>({{"Q"}}));
+    return 0;
+}
