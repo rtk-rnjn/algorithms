@@ -1,3 +1,4 @@
+#include <cassert>
 #include <vector>
 
 class Solution
@@ -15,3 +16,11 @@ public:
         }
     }
 };
+
+int main()
+{
+    std::vector<int> first = {1, 2, 3, 0, 0, 0};
+    Solution().merge(first, 3, {2, 5, 6}, 3);
+    assert(first == std::vector<int>({1, 2, 2, 3, 5, 6}));
+    return 0;
+}

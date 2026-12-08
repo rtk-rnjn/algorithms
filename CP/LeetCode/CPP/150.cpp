@@ -1,3 +1,4 @@
+#include <cassert>
 #include <stack>
 #include <string>
 #include <vector>
@@ -24,3 +25,11 @@ public:
         return values.top();
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.evalRPN({"2", "1", "+", "3", "*"}) == 9);
+    assert(solution.evalRPN({"4", "13", "5", "/", "+"}) == 6);
+    return 0;
+}

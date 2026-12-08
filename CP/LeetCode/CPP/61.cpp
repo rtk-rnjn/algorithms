@@ -1,3 +1,6 @@
+#include <cassert>
+#include <vector>
+
 struct ListNode
 {
     int val;
@@ -30,3 +33,26 @@ public:
         return newHead;
     }
 };
+
+int main()
+{
+    ListNode first(1);
+    ListNode second(2);
+    ListNode third(3);
+    ListNode fourth(4);
+    ListNode fifth(5);
+    first.next = &second;
+    second.next = &third;
+    third.next = &fourth;
+    fourth.next = &fifth;
+
+    ListNode *result = Solution().rotateRight(&first, 7);
+    const std::vector<int> expected = {4, 5, 1, 2, 3};
+    for (int value : expected)
+    {
+        assert(result != nullptr && result->val == value);
+        result = result->next;
+    }
+    assert(result == nullptr);
+    return 0;
+}

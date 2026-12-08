@@ -1,3 +1,4 @@
+#include <cassert>
 #include <vector>
 
 class Solution
@@ -11,3 +12,11 @@ public:
         return paths.back();
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.uniquePaths(3, 7) == 28);
+    assert(solution.uniquePaths(3, 2) == 3);
+    return 0;
+}

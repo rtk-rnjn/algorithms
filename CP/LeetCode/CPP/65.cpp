@@ -1,3 +1,4 @@
+#include <cassert>
 #include <cctype>
 #include <string>
 
@@ -37,3 +38,15 @@ public:
         return index == value.size();
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.isNumber("0"));
+    assert(solution.isNumber("  -90.5e+2 "));
+    assert(solution.isNumber(".8"));
+    assert(!solution.isNumber("e3"));
+    assert(!solution.isNumber("1e"));
+    assert(!solution.isNumber("."));
+    return 0;
+}

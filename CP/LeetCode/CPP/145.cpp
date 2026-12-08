@@ -1,3 +1,4 @@
+#include <cassert>
 #include <vector>
 
 struct TreeNode
@@ -28,3 +29,14 @@ public:
         return values;
     }
 };
+
+int main()
+{
+    TreeNode root(1);
+    TreeNode left(2);
+    TreeNode right(3);
+    root.left = &left;
+    root.right = &right;
+    assert(Solution().postorderTraversal(&root) == std::vector<int>({2, 3, 1}));
+    return 0;
+}

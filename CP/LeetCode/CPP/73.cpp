@@ -1,3 +1,4 @@
+#include <cassert>
 #include <vector>
 
 class Solution
@@ -26,3 +27,11 @@ public:
         }
     }
 };
+
+int main()
+{
+    std::vector<std::vector<int>> matrix = {{1, 1, 1}, {1, 0, 1}, {1, 1, 1}};
+    Solution().setZeroes(matrix);
+    assert(matrix == std::vector<std::vector<int>>({{1, 0, 1}, {0, 0, 0}, {1, 0, 1}}));
+    return 0;
+}

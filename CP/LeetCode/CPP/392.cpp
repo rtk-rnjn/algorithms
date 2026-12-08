@@ -1,3 +1,4 @@
+#include <cassert>
 #include <string>
 
 class Solution
@@ -10,3 +11,12 @@ public:
         return index == source.size();
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.isSubsequence("abc", "ahbgdc"));
+    assert(!solution.isSubsequence("axc", "ahbgdc"));
+    assert(solution.isSubsequence("", "anything"));
+    return 0;
+}

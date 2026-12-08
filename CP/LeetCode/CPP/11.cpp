@@ -1,3 +1,4 @@
+#include <cassert>
 #include <algorithm>
 #include <vector>
 
@@ -18,3 +19,11 @@ public:
         return maximum;
     }
 };
+
+int main()
+{
+    Solution solution;
+    assert(solution.maxArea({1, 8, 6, 2, 5, 4, 8, 3, 7}) == 49);
+    assert(solution.maxArea({1, 1}) == 1);
+    return 0;
+}
