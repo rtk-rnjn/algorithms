@@ -35,32 +35,36 @@
     </script>
     <script>
         const highlight = (paragraph, substring) => {
-            const highlightTag = (text) => `<b>${text}</b>`;
-            const regex = new RegExp(substring.split('').join('|'), 'gi');
-            let highlighted = '';
-            let totalLength = 0;
+            const terms = substring
+                .replace(/(?:^|\s)(?:lang|in):\S+/gi, ' ')
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean)
+                .map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            if (!terms.length) return $('<span>').text(paragraph.slice(0, 240)).html();
+
+            const excerpt = paragraph.slice(0, 240);
+            const regex = new RegExp(`(${terms.join('|')})`, 'gi');
             let lastIndex = 0;
+            const $result = $('<span>');
 
-            paragraph.replace(regex, function (match, index) {
-                if (totalLength >= 300) return;
-                highlighted += paragraph.slice(lastIndex, index);
-                highlighted += highlightTag(match);
-                totalLength = highlighted.length;
-                lastIndex = index + 1;
+            excerpt.replace(regex, (match, _group, index) => {
+                $result.append(document.createTextNode(excerpt.slice(lastIndex, index)));
+                $('<mark>').text(match).appendTo($result);
+                lastIndex = index + match.length;
+                return match;
             });
-
-            if (totalLength < 300) {
-                highlighted += paragraph.slice(lastIndex, lastIndex + (300 - totalLength));
-            }
-            if (lastIndex < paragraph.length) highlighted += '...';
-
-            return highlighted;
+            $result.append(document.createTextNode(excerpt.slice(lastIndex)));
+            if (paragraph.length > excerpt.length) $result.append(document.createTextNode('...'));
+            return $result.html();
         };
     </script>
     <script>
         $(document).ready(function () {
             const $suggestions = $('#suggestions');
             const $searchField = $('.search-field');
+            let pendingRequest;
+            let activeIndex = -1;
 
             function debounce(func, delay) {
                 let timeout;
@@ -70,100 +74,134 @@
                 };
             }
 
-            function handleSearchInput() {
-                const searchValue = $searchField.val().trim();
-                if (searchValue.length === 0) {
-                    const $li = $(`
-                        <li class="list-group-item text-muted text-center bg-transparent">
-                            <kbd>Enter</kbd> to search
-                        </li>
-                    `);
-                    $suggestions.html($li);
+            function showHint(message) {
+                $suggestions.empty().append(
+                    $('<li>', { class: 'list-group-item text-muted text-center bg-transparent', role: 'presentation' }).text(message)
+                );
+                $searchField.attr('aria-expanded', 'false').removeAttr('aria-activedescendant');
+                activeIndex = -1;
+            }
+
+            function selectSuggestion(index) {
+                const $items = $suggestions.children('[role="option"]');
+                if (!$items.length) return;
+                activeIndex = (index + $items.length) % $items.length;
+                $items.removeClass('active').attr('aria-selected', 'false');
+                const $active = $items.eq(activeIndex).addClass('active').attr('aria-selected', 'true');
+                $searchField.attr('aria-activedescendant', $active.attr('id'));
+            }
+
+            function renderResults(data, query) {
+                $suggestions.empty();
+                if (!Array.isArray(data) || !data.length) {
+                    showHint('No results found');
                     return;
                 }
 
-                $.get(`{{ url_for('auto_complete_route') }}?query=${searchValue}`, function (data) {
-                    $suggestions.html('');
-                    data.forEach(function (item, idx) {
-                        const href = item[1] === -1 ? 'https://github.com/rtk-rnjn/algorithms/issues/new/choose' : `/view/${item[2]}`;
+                if (data[0][1] === -1) {
+                    const $message = $('<li>', { class: 'list-group-item text-center bg-transparent', role: 'presentation' })
+                        .append($('<p>', { class: 'mb-2 text-muted' }).text(data[0][0]))
+                        .append($('<a>', {
+                            href: 'https://github.com/rtk-rnjn/algorithms/issues/new/choose',
+                            class: 'btn btn-sm btn-outline-secondary',
+                            target: '_blank',
+                            rel: 'noopener noreferrer',
+                        }).text('Suggest a snippet'));
+                    $suggestions.append($message);
+                    $searchField.attr('aria-expanded', 'true').removeAttr('aria-activedescendant');
+                    activeIndex = -1;
+                    return;
+                }
 
-                        const $li = $(`
-                            <li class="list-group-item bg-transparent suggestion-item" style="backdrop-filter: blur(2px);">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <a href="${href}" class="text-dark">${item[2]}</a>
-                                    <span class="badge bg-secondary rounded-pill">${item[1]}</span>
-                                </div>
-                                <p class="text-muted">${highlight(item[0], searchValue)}</p>
-                            </li>
-                        `);
-                        $suggestions.append($li);
-                        setTimeout(() => $li.addClass('fade-in'), 30 * idx);
-                    });
+                data.forEach(function (item, idx) {
+                    const path = item[2].split('/').map(encodeURIComponent).join('/');
+                    const $link = $('<a>', { href: `/view/${path}`, class: 'text-dark text-decoration-none' }).text(item[2]);
+                    const $preview = $('<p>', { class: 'text-muted small mb-0 font-monospace' });
+                    $preview.html(highlight(item[0], query));
+                    const $li = $('<li>', {
+                        class: 'list-group-item bg-transparent suggestion-item',
+                        id: `suggestion-${idx}`,
+                        role: 'option',
+                        'aria-selected': 'false',
+                    }).append(
+                        $('<div>', { class: 'd-flex justify-content-between align-items-center gap-3' })
+                            .append($link)
+                            .append($('<span>', { class: 'badge bg-secondary rounded-pill' }).text(item[1])),
+                        $preview
+                    );
+                    $li.on('mouseenter', () => selectSuggestion(idx));
+                    $suggestions.append($li);
+                    setTimeout(() => $li.addClass('fade-in'), 30 * idx);
+                });
 
-                    $suggestions.children('li').removeClass('active');
-                    $suggestions.children('li').first().addClass('active');
+                $searchField.attr('aria-expanded', 'true');
+                selectSuggestion(0);
+            }
+
+            function handleSearchInput() {
+                const searchValue = $searchField.val().trim();
+                if (searchValue.length === 0) {
+                    if (pendingRequest) pendingRequest.abort();
+                    showHint('Enter to search');
+                    return;
+                }
+
+                if (pendingRequest) pendingRequest.abort();
+                showHint('Searching...');
+                pendingRequest = $.get(`{{ url_for('auto_complete_route') }}`, { query: searchValue });
+                pendingRequest.done(data => {
+                    if ($searchField.val().trim() === searchValue) renderResults(data, searchValue);
+                });
+                pendingRequest.fail((xhr, status) => {
+                    if (status === 'abort' || $searchField.val().trim() !== searchValue) return;
+                    if (xhr.responseJSON) renderResults(xhr.responseJSON, searchValue);
+                    else showHint('Search is temporarily unavailable');
                 });
             }
 
-            const debouncedSearch = debounce(handleSearchInput, 500);
+            const debouncedSearch = debounce(handleSearchInput, 250);
 
             $searchField.on('input', debouncedSearch);
 
-            let suggestionHasFocus = false;
             $searchField.on('keydown', function (e) {
-                const $items = $suggestions.children('li');
-                let $current = $items.filter('.active');
-                let idx = $items.index($current);
-
                 if (e.key === 'ArrowDown') {
                     e.preventDefault();
-                    suggestionHasFocus = true;
-                    if (idx < $items.length - 1) {
-                        $current.removeClass('active');
-                        $items.eq(idx + 1).addClass('active');
-                    }
-                    $items.eq(idx + 1).focus();
+                    selectSuggestion(activeIndex + 1);
                 } else if (e.key === 'ArrowUp') {
                     e.preventDefault();
-                    suggestionHasFocus = true;
-                    if (idx > 0) {
-                        $current.removeClass('active');
-                        $items.eq(idx - 1).addClass('active');
-                    }
-                    $items.eq(idx - 1).focus();
+                    selectSuggestion(activeIndex - 1);
                 } else if (e.key === 'Enter') {
-                    if ($current.length && $current.find('a').length) {
-                        window.location.href = $current.find('a').attr('href');
+                    const $active = $suggestions.children('[role="option"]').eq(activeIndex);
+                    if ($active.find('a').length) {
+                        window.location.href = $active.find('a').attr('href');
                         e.preventDefault();
                     }
+                } else if (e.key === 'Escape') {
+                    if (pendingRequest) pendingRequest.abort();
+                    showHint('Enter to search');
                 }
             });
 
-            $searchField.on('input mouseup', function () {
-                suggestionHasFocus = false;
-                $searchField.focus();
-            });
-
-            $suggestions.on('mouseenter', 'li', function () {
-                $suggestions.children('li').removeClass('active');
-                $(this).addClass('active');
-            });
+            showHint('Enter to search');
         });
     </script>
     <style>
-    #suggestions li.active {
-        background: rgba(0, 123, 255, 0.1);
-        outline: 1px solid #007bff;
-    }
-    .suggestion-item {
-        opacity: 0;
-        transform: translateY(10px);
-        transition: opacity 0.3s, transform 0.3s;
-    }
-    .suggestion-item.fade-in {
-        opacity: 1;
-        transform: translateY(0);
-    }
+        #suggestions li.active {
+            background: rgba(0, 123, 255, 0.1);
+            outline: 1px solid #007bff;
+        }
+        #suggestions .suggestion-item {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        #suggestions .suggestion-item.fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #suggestions .suggestion-item a {
+            overflow-wrap: anywhere;
+        }
     </style>
 
 {% endblock %}
@@ -181,17 +219,17 @@
                 <form action="#" method="POST" autocomplete="off" aria-autocomplete="none" spellcheck="false">
                     {{ search_form.hidden_tag() }}
                     <div class="mb-lg-5 mb-xl-5">
-                        {{ search_form.search(class="form-control form-control-lg rounded rounded-0 shadow-none search-field font-monospace") }}
+                        {{ search_form.search(class="form-control form-control-lg rounded rounded-0 shadow-none search-field font-monospace", placeholder="Search algorithms, data structures, or code...", role="combobox", **{"aria-autocomplete": "list", "aria-controls": "suggestions", "aria-expanded": "false"}) }}
                         {{ search_form.submit(class="btn btn-outline-secondary rounded rounded-0 d-none") }}
-                        <ul class="list-group mt-0 list-group-flush" id="suggestions">
-                            <li class="list-group-item text-muted text-center bg-transparent">
+                        <ul class="list-group mt-0 list-group-flush" id="suggestions" role="listbox" aria-label="Search suggestions">
+                            <li class="list-group-item text-muted text-center bg-transparent" role="presentation">
                                 <kbd>Enter</kbd> to search
                             </li>
                         </ul>
                     </div>
                     <div class="text-center">
                         <p class="text-muted text-center">
-                            Search like <a href="https://www.google.com/advanced_search" target="_blank" rel="noopener noreferrer">Hacker (Google Dorking)</a>!
+                            Filter by language with <code>lang:py</code> or by collection with <code>in:algo</code>.
                         </p>
                         <p class="text-muted text-center">
                             Example: <code id="tips"></code>

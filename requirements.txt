@@ -15,7 +15,6 @@ Flask-Security
 Flask-SQLAlchemy
 Flask-WTF
 frozenlist
-fuzzywuzzy
 greenlet
 h11
 idna

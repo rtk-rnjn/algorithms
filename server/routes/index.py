@@ -12,7 +12,7 @@ from sqlalchemy import select
 from server import app, db
 from server.forms import SearchForm
 from server.models import Code
-from server.utils import Tio, execute_python, parse_output
+from server.utils import Tio, parse_output
 
 tio = Tio("", "")
 
@@ -84,8 +84,4 @@ async def tio_route():
 
     tio.init(lang, code)
     st: str = await tio.send()
-
-    if lang == "py":
-        return {"language": lang, "code": code, **execute_python(code)}
-
     return {"language": lang, "code": code, **parse_output(st)}

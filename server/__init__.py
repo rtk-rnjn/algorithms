@@ -30,14 +30,17 @@ with app.app_context():
         for root, _, files in os.walk(folder):
             for file in files:
                 if file.endswith(VALID) and not db.session.execute(select(Code).where(Code.filename == file)).fetchone():
-                    with open(os.path.join(root, file)) as f:
-                        db.session.execute(
-                            insert(Code).values(
-                                filename=os.path.join(root, file),
-                                code=f.read(),
-                            ),
-                        )
+                    with open(os.path.join(root, file), encoding="utf-8") as f:
+                        try:
+                            db.session.execute(
+                                insert(Code).values(
+                                    filename=os.path.join(root, file),
+                                    code=f.read(),
+                                ),
+                            )
+                        except UnicodeDecodeError:
+                            pass
 
     db.session.commit()
 
-from server.routes import *
+from server import routes as routes

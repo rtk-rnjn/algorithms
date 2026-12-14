@@ -1,10 +1,5 @@
 from __future__ import annotations
 
-import html
-import io
-import resource
-import sys
-import time
 import zlib
 from functools import partial
 from typing import ClassVar
@@ -131,50 +126,3 @@ class Tio:
         Tio.cache[(self.__string["lang"][0], self.__string[".code.tio"])] = data
 
         return data
-
-
-def execute_python(code_string: str) -> dict:
-    code_string = html.unescape(code_string)
-
-    old_stdout = sys.stdout
-    old_stderr = sys.stderr
-
-    sys.stdout = io.StringIO()
-    sys.stderr = io.StringIO()
-
-    result = {
-        "output": "",
-        "stderr": "",
-        "exit_code": 0,
-        "cpu_share": 0,
-        "real_time": 0,
-        "user_time": 0,
-        "sys_time": 0,
-    }
-
-    real_start = time.time()
-    start_resources = resource.getrusage(resource.RUSAGE_SELF)
-    try:
-        compiled = compile(code_string, "<string>", "exec")
-        eval(compiled, {"__name__": "__main__"})
-    except Exception as e:  # noqa: BLE001 - return exceptions from submitted code as stderr
-        print(e)
-        result["stderr"] = str(e)
-        result["exit_code"] = 1
-
-    end_resources = resource.getrusage(resource.RUSAGE_SELF)
-    real_end = time.time()
-
-    result["output"] = sys.stdout.getvalue()
-
-    result["user_time"] = round(end_resources.ru_utime - start_resources.ru_utime, 3)
-    result["sys_time"] = round(end_resources.ru_stime - start_resources.ru_stime, 3)
-    result["cpu_share"] = round(end_resources.ru_utime + end_resources.ru_stime, 2)
-    result["real_time"] = round(real_end - real_start, 2)
-
-    result["stderr"] = result["stderr"] + sys.stderr.getvalue()
-
-    sys.stdout = old_stdout
-    sys.stderr = old_stderr
-
-    return result
