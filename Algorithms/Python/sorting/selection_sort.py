@@ -5,7 +5,7 @@ from typing import TypeVar
 T = TypeVar("T", int, float)
 
 
-def selection_sort(arr: list[T]) -> None:
+def selection_sort[T: (int, float)](arr: list[T]) -> None:
     for i, _num in enumerate(arr):
         minimum = _num
         index = i

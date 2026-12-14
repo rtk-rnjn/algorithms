@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
-class ArrayList(Generic[T]):
+class ArrayList[T]:
     def __init__(self) -> None:
         self._items: list[T] = []
 

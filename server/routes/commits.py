@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import subprocess
 from functools import cache
+from typing import ClassVar
 
 import pygments
-from pygments.lexers import get_lexer_by_name
 import pygments.styles.vs
 from flask import render_template
 from pygments.formatters import HtmlFormatter
+from pygments.lexers import get_lexer_by_name
 from pygments_ansi_color import ExtendedColorHtmlFormatterMixin, color_tokens
 
 from server import app
@@ -25,7 +26,7 @@ class _HTMLFormatter(ExtendedColorHtmlFormatterMixin, HtmlFormatter):
 
 
 class MyStyle(pygments.styles.vs.VisualStudioStyle):
-    styles = dict(pygments.styles.vs.VisualStudioStyle.styles)
+    styles: ClassVar[dict] = dict(pygments.styles.vs.VisualStudioStyle.styles)
     styles.update(color_tokens(enable_256color=True))
 
 

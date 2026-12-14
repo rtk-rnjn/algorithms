@@ -5,7 +5,7 @@ from typing import TypeVar
 T = TypeVar("T", bound=int | float)
 
 
-def heap_sort(ls: list[T]) -> list[T]:
+def heap_sort[T: int | float](ls: list[T]) -> list[T]:
     size = len(ls)
     for i in range(size // 2 - 1, -1, -1):
         heapify(ls, size, i)
@@ -16,7 +16,7 @@ def heap_sort(ls: list[T]) -> list[T]:
     return ls
 
 
-def heapify(ls: list[T], size: int, index: int) -> None:
+def heapify[T: int | float](ls: list[T], size: int, index: int) -> None:
     largest = index
     left = 2 * index + 1
     right = 2 * index + 2

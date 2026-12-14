@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T", bound=int | float)
 
 
-class Queue(Generic[T]):
+class Queue[T: int | float]:
     def __init__(self, size: int) -> None:
         self.size = size
         self.__queue: list[T | None] = [None] * size

@@ -5,7 +5,7 @@ from typing import TypeVar
 T = TypeVar("T", bound=int | float)
 
 
-def odd_even_sort(values: list[T]) -> list[T]:
+def odd_even_sort[T: int | float](values: list[T]) -> list[T]:
     sorted_values = False
     while not sorted_values:
         sorted_values = True

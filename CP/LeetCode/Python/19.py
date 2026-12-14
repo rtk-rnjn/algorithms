@@ -1,7 +1,8 @@
 # 19. Remove Nth Node From End of List
 
+
 class ListNode:
-    def __init__(self, val: int = 0, next: "ListNode | None" = None):
+    def __init__(self, val: int = 0, next: ListNode | None = None):
         self.val = val
         self.next = next
 

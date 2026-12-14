@@ -25,6 +25,7 @@ def function(args: list[int]) -> str | int:
 
     return args[0]
 
+
 data: int = function([1, 2, 3])  # type: ignore  # We know that the function returns a string, but we are testing the type checker
 ```
 
@@ -218,8 +219,10 @@ from typing import TypeVar
 
 T = TypeVar("T", bound=int | float)
 
+
 def function(numbers: tuple[T, ...]) -> T:
     return numbers[0]
+
 
 data: int = function((1, 2, 3))
 print(data)

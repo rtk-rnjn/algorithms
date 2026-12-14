@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
-class ListNode(Generic[T]):
-    def __init__(self, val: T, next: ListNode[T] | None = None):  # noqa
+class ListNode[T]:
+    def __init__(self, val: T, next: ListNode[T] | None = None):
         self.val = val
         self.next = next
 

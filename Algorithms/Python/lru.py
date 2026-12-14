@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from collections import deque
-from typing import Any, Generic, TypeVar
+from typing import Any, TypeVar
 
 KT = TypeVar("KT")
 VT = TypeVar("VT")
 
 
-class LRU(Generic[KT, VT]):
+class LRU[KT, VT]:
     """Least Recently Used Cache"""
 
     def __init__(self, size: int) -> None:
@@ -30,7 +30,7 @@ class LRU(Generic[KT, VT]):
         self.cache[key] = value
         self.__queue.appendleft(key)
 
-    def __setattr__(self, __name: str, __value: Any) -> None:
+    def __setattr__(self, __name: str, __value: Any, /) -> None:
         if __name == "size":
             if not isinstance(__value, int):
                 msg = "size must be an integer"
@@ -40,7 +40,7 @@ class LRU(Generic[KT, VT]):
                 raise ValueError(msg)
         super().__setattr__(__name, __value)
 
-    def __delattr__(self, __name: str) -> None:
+    def __delattr__(self, __name: str, /) -> None:
         if __name == "size":
             msg = "size cannot be deleted"
             raise AttributeError(msg)

@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
-class Queue(Generic[T]):
+class Queue[T]:
     def __init__(self) -> None:
         self._items: list[T] = []
         self._front = 0

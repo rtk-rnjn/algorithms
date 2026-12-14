@@ -16,7 +16,6 @@ class Solution:
         if k == 0:
             return
 
-
         dq = deque(nums)
         dq.rotate(k)
         nums[:] = list(dq)

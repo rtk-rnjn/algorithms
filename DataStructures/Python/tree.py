@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
-class TreeNode(Generic[T]):
+class TreeNode[T]:
     def __init__(
         self,
         data: T | None,
@@ -21,7 +21,7 @@ class TreeNode(Generic[T]):
         return f"TreeNode({self.data}, left={self.left}, right={self.right})"
 
 
-class Tree(Generic[T]):
+class Tree[T]:
     def __init__(self, ls: list[T]) -> None:
         self.__ls = ls
 

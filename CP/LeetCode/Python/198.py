@@ -1,5 +1,6 @@
 # 198. House Robber
 
+
 class Solution:
     def rob(self, nums: list[int]) -> int:
         previous, current = 0, 0

@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
-class HashSet(Generic[T]):
+class HashSet[T]:
     def __init__(self, bucket_count: int = 17) -> None:
         if bucket_count <= 0:
             message = "bucket_count must be positive"

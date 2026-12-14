@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import itertools
+
 
 class Solution:
     def isArraySpecial(self, nums: list[int]) -> bool:
-        return all((left & 1) != (right & 1) for left, right in zip(nums, nums[1:], strict=True))
+        return all((left & 1) != (right & 1) for left, right in itertools.pairwise(nums))
 
 
 if __name__ == "__main__":

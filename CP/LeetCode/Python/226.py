@@ -1,5 +1,6 @@
 # 226. Invert Binary Tree
 
+
 class TreeNode:
     def __init__(self, val: int = 0, left=None, right=None):
         self.val = val

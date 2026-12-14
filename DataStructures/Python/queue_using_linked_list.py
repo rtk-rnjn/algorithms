@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
-class Node(Generic[T]):
+class Node[T]:
     def __init__(self, value: T) -> None:
         self.value = value
         self.next: Node[T] | None = None
 
 
-class Queue(Generic[T]):
+class Queue[T]:
     def __init__(self) -> None:
         self._front: Node[T] | None = None
         self._rear: Node[T] | None = None

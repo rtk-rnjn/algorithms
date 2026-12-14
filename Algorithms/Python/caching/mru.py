@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 from collections import OrderedDict
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 K = TypeVar("K")
 V = TypeVar("V")
 
 
-class MRUCache(Generic[K, V]):
+class MRUCache[K, V]:
     def __init__(self, capacity: int) -> None:
         if capacity <= 0:
             message = "capacity must be positive"

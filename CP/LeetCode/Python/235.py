@@ -1,5 +1,6 @@
 # 235. Lowest Common Ancestor of a Binary Search Tree
 
+
 class TreeNode:
     def __init__(self, val: int = 0, left=None, right=None):
         self.val = val
@@ -8,7 +9,7 @@ class TreeNode:
 
 
 class Solution:
-    def lowestCommonAncestor(self, root: "TreeNode", p: "TreeNode", q: "TreeNode") -> "TreeNode":
+    def lowestCommonAncestor(self, root: TreeNode, p: TreeNode, q: TreeNode) -> TreeNode:
         while (p.val < root.val) != (q.val < root.val):
             return root
         while True:

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 K = TypeVar("K")
 V = TypeVar("V")
 
 
-class HashMap(Generic[K, V]):
+class HashMap[K, V]:
     def __init__(self, bucket_count: int = 17) -> None:
         if bucket_count <= 0:
             message = "bucket_count must be positive"

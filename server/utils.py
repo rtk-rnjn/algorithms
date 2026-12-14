@@ -7,6 +7,7 @@ import sys
 import time
 import zlib
 from functools import partial
+from typing import ClassVar
 
 import aiohttp
 
@@ -15,7 +16,7 @@ to_bytes = partial(bytes, encoding="utf-8")
 
 def _split_with_limit(text: str, limit: int = 5) -> list[str]:
     lines: list[str] = text.splitlines()
-    return lines[-limit:] + ["\n".join(lines[:-limit])] if lines else []
+    return [*lines[-limit:], "\n".join(lines[:-limit])] if lines else []
 
 
 def _parse_split_text_tio(texts: list[str]) -> dict:
@@ -47,14 +48,14 @@ def _to_tio_string(couple):
     if not obj:
         return b""
     if isinstance(obj, list):
-        content = [f"V{name}", str(len(obj))] + obj
+        content = [f"V{name}", str(len(obj)), *obj]
         return to_bytes("\x00".join(content) + "\x00")
     return to_bytes(f"F{name}\x00{len(to_bytes(obj))}\x00{obj}\x00")
 
 
 class Tio:
     cache: dict = {}
-    language_mapper = {
+    language_mapper: ClassVar[dict[str, str]] = {
         "py": "python38pr",
         "java": "java-jdk",
         "c": "c-gcc",
@@ -105,7 +106,7 @@ class Tio:
 
         bytes_ = (
             b"".join(
-                map(_to_tio_string, zip(strings.keys(), strings.values(), strict=False)),
+                map(_to_tio_string, strings.items()),
             )
             + b"R"
         )

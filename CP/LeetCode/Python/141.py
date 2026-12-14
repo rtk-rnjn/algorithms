@@ -1,7 +1,8 @@
 # 141. Linked List Cycle
 
+
 class ListNode:
-    def __init__(self, x: int, next_node: "ListNode | None" = None):
+    def __init__(self, x: int, next_node: ListNode | None = None):
         self.val = x
         self.next = next_node
 

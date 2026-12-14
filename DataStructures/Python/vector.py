@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
-class Vector(Generic[T]):
+class Vector[T]:
     def __init__(self, capacity: int = 4) -> None:
         if capacity <= 0:
             message = "capacity must be positive"

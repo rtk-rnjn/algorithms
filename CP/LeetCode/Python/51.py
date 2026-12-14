@@ -4,10 +4,7 @@ from __future__ import annotations
 class Solution:
     def solveNQueens(self, n: int) -> list[list[str]]:
         def is_valid(board, row, col):
-            for i in range(row):
-                if board[i] == col or board[i] - i == col - row or board[i] + i == col + row:
-                    return False
-            return True
+            return all(not (board[i] == col or board[i] - i == col - row or board[i] + i == col + row) for i in range(row))
 
         def backtrack(board, row):
             if row == n:

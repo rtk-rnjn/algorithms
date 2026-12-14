@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
 
-class Stack(Generic[T]):
+class Stack[T]:
     def __init__(self, capacity: int) -> None:
         if capacity <= 0:
             message = "capacity must be positive"

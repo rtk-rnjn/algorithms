@@ -1,5 +1,6 @@
 # 118. Pascal's Triangle
 
+
 class Solution:
     def generate(self, num_rows: int) -> list[list[int]]:
         result: list[list[int]] = []

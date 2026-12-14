@@ -5,7 +5,7 @@ from typing import TypeVar
 T = TypeVar("T", bound=int | float)
 
 
-def insertion_sort(arr: list[T]) -> None:
+def insertion_sort[T: int | float](arr: list[T]) -> None:
     """Insertion sort algorithm to sort the array in ascending order."""
     n = len(arr)
     if n <= 1:

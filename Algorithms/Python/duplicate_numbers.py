@@ -5,7 +5,7 @@ from typing import TypeVar
 T = TypeVar("T")
 
 
-def duplicate_numbers(arr: list[T]) -> list[T]:
+def duplicate_numbers[T](arr: list[T]) -> list[T]:
     """
     Print the duplicate numbers in the array.
     """

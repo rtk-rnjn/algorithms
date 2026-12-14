@@ -5,7 +5,7 @@ from typing import TypeVar
 T = TypeVar("T")
 
 
-def reverse_array(values: list[T]) -> list[T]:
+def reverse_array[T](values: list[T]) -> list[T]:
     left = 0
     right = len(values) - 1
     while left < right:

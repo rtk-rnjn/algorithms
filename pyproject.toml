@@ -1,50 +1,40 @@
-[tool.black]
-line-length = 125
-skip-string-normalization = true
-
-[tool.isort]
-profile = "black"
-combine_as_imports = true
-combine_star = true
-line_length = 125
-
-[tool.pyright]
-reportUnnecessaryTypeIgnoreComment = "warning"
-pythonVersion = "3.10"
-typeCheckingMode = "basic"
-strictParameterNoneValue = false
-include = ["cogs"]
-exclude = ["**/__pycache__", "build", "dist"]
+[project]
+name = "Algorithms"
+readme = "README.md"
+requires-python = ">=3.14"
 
 [tool.ruff]
 line-length = 150
-target-version = "py310"
+target-version = "py314"
 
-[tool.ruff.lint]
-select = [
-    'A',
-    'ASYNC',
-    'B',
-    'C',
-    'COM',
-    'E',
-    'EM',
-    'F',
-    'FA',
-    'G',
-    'PL',
-    'Q',
-    'T10',
-    'UP',
-    'W',
+ignore = [
+    "E501",     # Line too long; formatter/linter uses 150-character limit
+    "PLR0913",  # Too many arguments
+    "PLR2004",
+    "ASYNC109",
+    "S101",     # assert
+    "S311",     # random module
 ]
-ignore = ['A003', 'D105', 'D107', 'D401', "F403", "F405", "E501", "PLR2004"]
 
-[tool.ruff.lint.mccabe]
-max-complexity = 35
+[tool.ruff.lint.isort]
+split-on-trailing-comma = false
 
 [tool.ruff.lint.pylint]
-max-args = 15
-max-branches = 35
-max-returns = 15
-max-statements = 80
+max-positional-args = 9
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+skip-magic-trailing-comma = false
+docstring-code-format = true
+
+[tool.pyright]
+typeCheckingMode = "basic"
+pythonVersion = "3.15"
+venvPath = "."
+venv = ".venv"
+reportUnnecessaryTypeIgnoreComment = "warning"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15

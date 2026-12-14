@@ -5,7 +5,7 @@ from typing import TypeVar
 T = TypeVar("T", int, float)
 
 
-def merge_sort(arr: list[T]) -> list[T]:
+def merge_sort[T: (int, float)](arr: list[T]) -> list[T]:
     if len(arr) <= 1:
         return arr
 
@@ -16,7 +16,7 @@ def merge_sort(arr: list[T]) -> list[T]:
     return merge(left, right)
 
 
-def merge(left: list[T], right: list[T]) -> list[T]:
+def merge[T: (int, float)](left: list[T], right: list[T]) -> list[T]:
     result = []
     left_index = right_index = 0
 

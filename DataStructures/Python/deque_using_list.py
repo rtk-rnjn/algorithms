@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
+from typing import TypeVar
 
 T = TypeVar("T")
 
@@ -9,7 +9,7 @@ class DequeException(Exception):
     pass
 
 
-class Deque(Generic[T]):
+class Deque[T]:
     def __init__(self, size: int) -> None:
         if size <= 0:
             message = "size must be a positive integer"
@@ -21,10 +21,7 @@ class Deque(Generic[T]):
         self.__count = 0
 
     def __str__(self) -> str:
-        items = [
-            self.__deque[(self.__front + i) % self.size]
-            for i in range(self.__count)
-        ]
+        items = [self.__deque[(self.__front + i) % self.size] for i in range(self.__count)]
         return str(items)
 
     def __len__(self) -> int:

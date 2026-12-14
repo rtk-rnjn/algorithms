@@ -5,7 +5,7 @@ from typing import TypeVar
 T = TypeVar("T", int, float, str)
 
 
-def shell_sort(array: list[T], shell: int) -> None:
+def shell_sort[T: (int, float, str)](array: list[T], shell: int) -> None:
     gap = len(array) // shell
     while gap > 0:
         for i in range(gap, len(array)):

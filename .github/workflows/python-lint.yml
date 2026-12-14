@@ -28,10 +28,7 @@ jobs:
         run: ruff check --select E9,F63,F7,F82 --exit-zero .
 
       - name: Lint - style and complexity (non-blocking)
-        run: >
-          ruff check --select E,F,W,C90 --line-length 150
-          --config "lint.mccabe.max-complexity = 35"
-          --output-format=concise --exit-zero .
+        run: ruff check --select E,F,W,C90 --line-length 150 --config "lint.mccabe.max-complexity = 35" --output-format=concise --exit-zero .
 
       - name: Check formatting
         run: ruff format --check --diff .

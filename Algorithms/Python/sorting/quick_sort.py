@@ -5,7 +5,7 @@ from typing import TypeVar
 T = TypeVar("T", bound=int | float)
 
 
-def partition(arr: list[T], low: int, high: int) -> int:
+def partition[T: int | float](arr: list[T], low: int, high: int) -> int:
     pivot = arr[high]
     i = low - 1
     for j in range(low, high):
@@ -17,12 +17,12 @@ def partition(arr: list[T], low: int, high: int) -> int:
     return i + 1
 
 
-def quicksort(arr: list[T]) -> list[T]:
+def quicksort[T: int | float](arr: list[T]) -> list[T]:
     quicksort_helper(arr, 0, len(arr) - 1)
     return arr
 
 
-def quicksort_helper(arr: list[T], low: int, high: int) -> None:
+def quicksort_helper[T: int | float](arr: list[T], low: int, high: int) -> None:
     if low < high:
         pivot = partition(arr, low, high)
         quicksort_helper(arr, low, pivot - 1)

@@ -14,7 +14,7 @@ def kmp_search(text: str, pattern: str) -> int:
             j += 1
         if j == m:
             return i - j
-        elif i < n and text[i] != pattern[j]:
+        if i < n and text[i] != pattern[j]:
             if j != 0:
                 j = lps[j - 1]
             else:

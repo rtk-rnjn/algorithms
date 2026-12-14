@@ -5,7 +5,7 @@ from typing import TypeVar
 T = TypeVar("T", bound=int | float)
 
 
-def bubble_sort(arr: list[T]) -> list[T]:
+def bubble_sort[T: int | float](arr: list[T]) -> list[T]:
     """
     Bubble sort algorithm to sort the array in ascending order.
     """

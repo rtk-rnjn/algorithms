@@ -1,7 +1,8 @@
 # 83. Remove Duplicates from Sorted List
 
+
 class ListNode:
-    def __init__(self, val: int = 0, next: "ListNode | None" = None):
+    def __init__(self, val: int = 0, next: ListNode | None = None):
         self.val = val
         self.next = next
 

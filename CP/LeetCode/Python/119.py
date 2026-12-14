@@ -1,5 +1,6 @@
 # 119. Pascal's Triangle II
 
+
 class Solution:
     def getRow(self, row_index: int) -> list[int]:
         row = [1]

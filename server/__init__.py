@@ -15,7 +15,7 @@ app.config.from_pyfile("config.py")
 db = SQLAlchemy(app)
 fsqla.FsModels.set_db_info(db)
 
-from server.models import Code, Role, User  # noqa
+from server.models import Code, Role, User
 
 user_datastore = SQLAlchemyUserDatastore(db, User, Role)
 
@@ -40,4 +40,4 @@ with app.app_context():
 
     db.session.commit()
 
-from server.routes import *  # noqa
+from server.routes import *

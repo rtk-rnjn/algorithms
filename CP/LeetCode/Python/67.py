@@ -1,5 +1,6 @@
 # 67. Add Binary
 
+
 class Solution:
     def addBinary(self, a: str, b: str) -> str:
         i, j, carry = len(a) - 1, len(b) - 1, 0

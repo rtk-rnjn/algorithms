@@ -1,5 +1,6 @@
 # 35. Search Insert Position
 
+
 class Solution:
     def searchInsert(self, nums: list[int], target: int) -> int:
         low, high = 0, len(nums)

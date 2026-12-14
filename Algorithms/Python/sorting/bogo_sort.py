@@ -6,14 +6,14 @@ from typing import TypeVar
 T = TypeVar("T", bound=int | float)
 
 
-def bogo_sort(ls: list[T]) -> list[T]:
+def bogo_sort[T: int | float](ls: list[T]) -> list[T]:
     while not is_sorted(ls):
         random.shuffle(ls)
 
     return ls
 
 
-def is_sorted(ls: list[T]) -> bool:
+def is_sorted[T: int | float](ls: list[T]) -> bool:
     return all(ls[i] <= ls[i + 1] for i in range(len(ls) - 1))
 
 
