@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import ClassVar
+
 
 class Solution:
-    mapper = {
+    mapper: ClassVar[dict[str, Callable[[int, int], int]]] = {
         "+": lambda a, b: a + b,
         "-": lambda a, b: a - b,
         "*": lambda a, b: a * b,
         "/": lambda a, b: int(a / b),
     }
-    VALID_TOKENS = set(mapper.keys())
+    VALID_TOKENS: ClassVar[set[str]] = set(mapper)
 
     def evalRPN(self, tokens: list[str]) -> int:
         stack = []

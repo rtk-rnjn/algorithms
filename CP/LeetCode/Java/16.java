@@ -11,9 +11,14 @@ final class Solution {
             int right = nums.length - 1;
             while (left < right) {
                 final int total = nums[i] + nums[left] + nums[right];
-                if (Math.abs(target - total) < Math.abs(target - closest)) closest = total;
-                if (total < target) left++;
-                else right--;
+                if (Math.abs(target - total) < Math.abs(target - closest)) {
+                    closest = total;
+                }
+                if (total < target) {
+                    left++;
+                } else {
+                    right--;
+                }
             }
         }
         return closest;

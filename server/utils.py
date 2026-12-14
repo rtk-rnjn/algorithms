@@ -54,7 +54,7 @@ def _to_tio_string(couple):
 
 
 class Tio:
-    cache: dict = {}
+    cache: ClassVar[dict] = {}
     language_mapper: ClassVar[dict[str, str]] = {
         "py": "python38pr",
         "java": "java-jdk",
@@ -157,7 +157,7 @@ def execute_python(code_string: str) -> dict:
     try:
         compiled = compile(code_string, "<string>", "exec")
         eval(compiled, {"__name__": "__main__"})
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - return exceptions from submitted code as stderr
         print(e)
         result["stderr"] = str(e)
         result["exit_code"] = 1

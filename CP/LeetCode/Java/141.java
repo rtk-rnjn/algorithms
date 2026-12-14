@@ -2,11 +2,11 @@
 
 final class Solution {
     static class ListNode {
-        int val;
-        ListNode next;
+        private int val;
+        private ListNode next;
 
-        ListNode(final int val) {
-            this.val = val;
+        ListNode(final int nodeValue) {
+            this.val = nodeValue;
             next = null;
         }
     }

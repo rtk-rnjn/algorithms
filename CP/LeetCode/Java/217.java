@@ -7,7 +7,9 @@ final class Solution {
     public boolean containsDuplicate(final int[] nums) {
         final Set<Integer> values = new HashSet<>();
         for (final int num : nums) {
-            if (!values.add(num)) return true;
+            if (!values.add(num)) {
+                return true;
+            }
         }
         return false;
     }

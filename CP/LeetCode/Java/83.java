@@ -2,16 +2,22 @@
 
 final class Solution {
     static class ListNode {
-        int val;
-        ListNode next;
-        ListNode(final int val) { this.val = val; }
+        private int val;
+        private ListNode next;
+
+        ListNode(final int nodeValue) {
+            this.val = nodeValue;
+        }
     }
 
-    public ListNode deleteDuplicates(ListNode head) {
+    public ListNode deleteDuplicates(final ListNode head) {
         ListNode current = head;
         while (current != null && current.next != null) {
-            if (current.val == current.next.val) current.next = current.next.next;
-            else current = current.next;
+            if (current.val == current.next.val) {
+                current.next = current.next.next;
+            } else {
+                current = current.next;
+            }
         }
         return head;
     }
