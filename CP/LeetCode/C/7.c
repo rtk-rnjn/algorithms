@@ -1,0 +1,33 @@
+// 7. Reverse Integer
+
+#include <assert.h>
+#include <limits.h>
+
+int reverseInteger(int value)
+{
+    int result = 0;
+    while (value != 0)
+    {
+        int digit = value % 10;
+        value /= 10;
+        if (result > INT_MAX / 10 ||
+            (result == INT_MAX / 10 && digit > 7))
+        {
+            return 0;
+        }
+        if (result < INT_MIN / 10 ||
+            (result == INT_MIN / 10 && digit < -8))
+        {
+            return 0;
+        }
+        result = result * 10 + digit;
+    }
+    return result;
+}
+
+int main(void)
+{
+    assert(reverseInteger(123) == 321);
+    assert(reverseInteger(-123) == -321);
+    return 0;
+}
