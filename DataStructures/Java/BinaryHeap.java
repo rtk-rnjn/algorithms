@@ -2,7 +2,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-public class BinaryHeap {
+public final class BinaryHeap {
     private final List<Integer> items = new ArrayList<>();
     private final boolean minimum;
 

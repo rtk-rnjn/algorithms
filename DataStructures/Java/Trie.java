@@ -1,8 +1,8 @@
 import java.util.HashMap;
 import java.util.Map;
 
-public class Trie {
-    private static class Node {
+public final class Trie {
+    private static final class Node {
         private final Map<Character, Node> children = new HashMap<>();
         private boolean terminal;
     }

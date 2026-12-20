@@ -1,4 +1,4 @@
-public class SegmentTree {
+public final class SegmentTree {
     private final int size;
     private final long[] tree;
 

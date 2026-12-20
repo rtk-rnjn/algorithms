@@ -3,7 +3,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class PalindromicTree {
+public final class PalindromicTree {
     private final StringBuilder text = new StringBuilder();
     private final List<Integer> lengths = new ArrayList<>();
     private final List<Integer> links = new ArrayList<>();

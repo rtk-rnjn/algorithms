@@ -3,12 +3,20 @@ import java.util.Comparator;
 
 public class BurrowsWheelerTransform {
     public static final class Result {
-        public final String transformed;
-        public final int primaryIndex;
+        private final String transformed;
+        private final int primaryIndex;
 
         Result(final String value, final int index) {
             transformed = value;
             primaryIndex = index;
+        }
+
+        public String getTransformed() {
+            return transformed;
+        }
+
+        public int getPrimaryIndex() {
+            return primaryIndex;
         }
     }
 
@@ -66,6 +74,6 @@ public class BurrowsWheelerTransform {
 
     public static void main(final String[] args) {
         Result result = transform("banana");
-        System.out.println(result.transformed + " " + result.primaryIndex);
+        System.out.println(result.getTransformed() + " " + result.getPrimaryIndex());
     }
 }

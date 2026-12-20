@@ -1,13 +1,13 @@
-public class FenwickTree {
+public final class FenwickTree {
     private final int size;
     private final long[] tree;
 
-    public FenwickTree(final int size) {
-        if (size < 0) {
+    public FenwickTree(final int initialSize) {
+        if (initialSize < 0) {
             throw new IllegalArgumentException("size must be non-negative");
         }
-        this.size = size;
-        tree = new long[size + 1];
+        size = initialSize;
+        tree = new long[initialSize + 1];
     }
 
     public FenwickTree(final int[] values) {

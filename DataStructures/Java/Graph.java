@@ -2,14 +2,22 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Graph {
+public final class Graph {
     public static final class Edge {
-        public final int vertex;
-        public final int weight;
+        private final int vertex;
+        private final int weight;
 
         Edge(final int destination, final int edgeWeight) {
             vertex = destination;
             weight = edgeWeight;
+        }
+
+        public int getVertex() {
+            return vertex;
+        }
+
+        public int getWeight() {
+            return weight;
         }
     }
 
@@ -52,9 +60,9 @@ public class Graph {
             int vertex = queue.remove();
             order.add(vertex);
             for (Edge edge : adjacency.get(vertex)) {
-                if (!visited[edge.vertex]) {
-                    visited[edge.vertex] = true;
-                    queue.add(edge.vertex);
+                if (!visited[edge.getVertex()]) {
+                    visited[edge.getVertex()] = true;
+                    queue.add(edge.getVertex());
                 }
             }
         }

@@ -1,8 +1,8 @@
 import java.util.ArrayList;
 import java.util.List;
 
-public class BinarySearchTree {
-    private static class Node {
+public final class BinarySearchTree {
+    private static final class Node {
         private final int value;
         private Node left;
         private Node right;
