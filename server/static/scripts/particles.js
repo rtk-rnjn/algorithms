@@ -166,59 +166,59 @@ var pJS = function (e, a) {
         this.opacity = (i.particles.opacity.random ? Math.random() : 1) * i.particles.opacity.value, i.particles.opacity.anim.enable && (this.opacity_status = !1, this.vo = i.particles.opacity.anim.speed / 100, i.particles.opacity.anim.sync || (this.vo = this.vo * Math.random()));
         var s = {};
         switch (i.particles.move.direction) {
-            case 'top':
-                s = {
-                    x: 0,
-                    y: -1
-                };
-                break;
-            case 'top-right':
-                s = {
-                    x: .5,
-                    y: -.5
-                };
-                break;
-            case 'right':
-                s = {
-                    x: 1,
-                    y: -0
-                };
-                break;
-            case 'bottom-right':
-                s = {
-                    x: .5,
-                    y: .5
-                };
-                break;
-            case 'bottom':
-                s = {
-                    x: 0,
-                    y: 1
-                };
-                break;
-            case 'bottom-left':
-                s = {
-                    x: -.5,
-                    y: 1
-                };
-                break;
-            case 'left':
-                s = {
-                    x: -1,
-                    y: 0
-                };
-                break;
-            case 'top-left':
-                s = {
-                    x: -.5,
-                    y: -.5
-                };
-                break;
-            default:
-                s = {
-                    x: 0,
-                    y: 0
-                }
+        case 'top':
+            s = {
+                x: 0,
+                y: -1
+            };
+            break;
+        case 'top-right':
+            s = {
+                x: .5,
+                y: -.5
+            };
+            break;
+        case 'right':
+            s = {
+                x: 1,
+                y: -0
+            };
+            break;
+        case 'bottom-right':
+            s = {
+                x: .5,
+                y: .5
+            };
+            break;
+        case 'bottom':
+            s = {
+                x: 0,
+                y: 1
+            };
+            break;
+        case 'bottom-left':
+            s = {
+                x: -.5,
+                y: 1
+            };
+            break;
+        case 'left':
+            s = {
+                x: -1,
+                y: 0
+            };
+            break;
+        case 'top-left':
+            s = {
+                x: -.5,
+                y: -.5
+            };
+            break;
+        default:
+            s = {
+                x: 0,
+                y: 0
+            }
         }
         i.particles.move.straight ? (this.vx = s.x, this.vy = s.y, i.particles.move.random && (this.vx = this.vx * Math.random(), this.vy = this.vy * Math.random())) : (this.vx = s.x + Math.random() - .5, this.vy = s.y + Math.random() - .5), this.vx_i = this.vx, this.vy_i = this.vy;
         var r = i.particles.shape.type;
@@ -244,25 +244,25 @@ var pJS = function (e, a) {
         if (e.color.rgb) var n = 'rgba(' + e.color.rgb.r + ',' + e.color.rgb.g + ',' + e.color.rgb.b + ',' + t + ')';
         else n = 'hsla(' + e.color.hsl.h + ',' + e.color.hsl.s + '%,' + e.color.hsl.l + '%,' + t + ')';
         switch (i.canvas.ctx.fillStyle = n, i.canvas.ctx.beginPath(), e.shape) {
-            case 'circle':
-                i.canvas.ctx.arc(e.x, e.y, a, 0, 2 * Math.PI, !1);
-                break;
-            case 'edge':
-                i.canvas.ctx.rect(e.x - a, e.y - a, 2 * a, 2 * a);
-                break;
-            case 'triangle':
-                i.fn.vendors.drawShape(i.canvas.ctx, e.x - a, e.y + a / 1.66, 2 * a, 3, 2);
-                break;
-            case 'polygon':
-                i.fn.vendors.drawShape(i.canvas.ctx, e.x - a / (i.particles.shape.polygon.nb_sides / 3.5), e.y - a / .76, 2.66 * a / (i.particles.shape.polygon.nb_sides / 3), i.particles.shape.polygon.nb_sides, 1);
-                break;
-            case 'star':
-                i.fn.vendors.drawShape(i.canvas.ctx, e.x - 2 * a / (i.particles.shape.polygon.nb_sides / 4), e.y - a / 1.52, 2 * a * 2.66 / (i.particles.shape.polygon.nb_sides / 3), i.particles.shape.polygon.nb_sides, 2);
-                break;
-            case 'image':
-                if ('svg' == i.tmp.img_type) var s = e.img.obj;
-                else s = i.tmp.img_obj;
-                s && i.canvas.ctx.drawImage(s, e.x - a, e.y - a, 2 * a, 2 * a / e.img.ratio)
+        case 'circle':
+            i.canvas.ctx.arc(e.x, e.y, a, 0, 2 * Math.PI, !1);
+            break;
+        case 'edge':
+            i.canvas.ctx.rect(e.x - a, e.y - a, 2 * a, 2 * a);
+            break;
+        case 'triangle':
+            i.fn.vendors.drawShape(i.canvas.ctx, e.x - a, e.y + a / 1.66, 2 * a, 3, 2);
+            break;
+        case 'polygon':
+            i.fn.vendors.drawShape(i.canvas.ctx, e.x - a / (i.particles.shape.polygon.nb_sides / 3.5), e.y - a / .76, 2.66 * a / (i.particles.shape.polygon.nb_sides / 3), i.particles.shape.polygon.nb_sides, 1);
+            break;
+        case 'star':
+            i.fn.vendors.drawShape(i.canvas.ctx, e.x - 2 * a / (i.particles.shape.polygon.nb_sides / 4), e.y - a / 1.52, 2 * a * 2.66 / (i.particles.shape.polygon.nb_sides / 3), i.particles.shape.polygon.nb_sides, 2);
+            break;
+        case 'image':
+            if ('svg' == i.tmp.img_type) var s = e.img.obj;
+            else s = i.tmp.img_obj;
+            s && i.canvas.ctx.drawImage(s, e.x - a, e.y - a, 2 * a, 2 * a / e.img.ratio)
         }
         i.canvas.ctx.closePath(), i.particles.shape.stroke.width > 0 && (i.canvas.ctx.strokeStyle = i.particles.shape.stroke.color, i.canvas.ctx.lineWidth = i.particles.shape.stroke.width, i.canvas.ctx.stroke()), i.canvas.ctx.fill()
     }, i.fn.particlesCreate = function () {
@@ -436,19 +436,19 @@ var pJS = function (e, a) {
             i.interactivity.mouse.pos_x = null, i.interactivity.mouse.pos_y = null, i.interactivity.status = 'mouseleave'
         }))), i.interactivity.events.onclick.enable && i.interactivity.el.addEventListener('click', (function () {
             if (i.interactivity.mouse.click_pos_x = i.interactivity.mouse.pos_x, i.interactivity.mouse.click_pos_y = i.interactivity.mouse.pos_y, i.interactivity.mouse.click_time = (new Date).getTime(), i.interactivity.events.onclick.enable) switch (i.interactivity.events.onclick.mode) {
-                case 'push':
-                    i.particles.move.enable || 1 == i.interactivity.modes.push.particles_nb ? i.fn.modes.pushParticles(i.interactivity.modes.push.particles_nb, i.interactivity.mouse) : i.interactivity.modes.push.particles_nb > 1 && i.fn.modes.pushParticles(i.interactivity.modes.push.particles_nb);
-                    break;
-                case 'remove':
-                    i.fn.modes.removeParticles(i.interactivity.modes.remove.particles_nb);
-                    break;
-                case 'bubble':
-                    i.tmp.bubble_clicking = !0;
-                    break;
-                case 'repulse':
-                    i.tmp.repulse_clicking = !0, i.tmp.repulse_count = 0, i.tmp.repulse_finish = !1, setTimeout((function () {
-                        i.tmp.repulse_clicking = !1
-                    }), 1e3 * i.interactivity.modes.repulse.duration)
+            case 'push':
+                i.particles.move.enable || 1 == i.interactivity.modes.push.particles_nb ? i.fn.modes.pushParticles(i.interactivity.modes.push.particles_nb, i.interactivity.mouse) : i.interactivity.modes.push.particles_nb > 1 && i.fn.modes.pushParticles(i.interactivity.modes.push.particles_nb);
+                break;
+            case 'remove':
+                i.fn.modes.removeParticles(i.interactivity.modes.remove.particles_nb);
+                break;
+            case 'bubble':
+                i.tmp.bubble_clicking = !0;
+                break;
+            case 'repulse':
+                i.tmp.repulse_clicking = !0, i.tmp.repulse_count = 0, i.tmp.repulse_finish = !1, setTimeout((function () {
+                    i.tmp.repulse_clicking = !1
+                }), 1e3 * i.interactivity.modes.repulse.duration)
             }
         }))
     }, i.fn.vendors.densityAutoParticles = function () {
@@ -468,10 +468,10 @@ var pJS = function (e, a) {
         }
     }, i.fn.vendors.createSvgImg = function (e) {
         var a = i.tmp.source_svg.replace(/#([0-9A-F]{3,6})/gi, (function (a, t, i, n) {
-            if (e.color.rgb) var s = 'rgba(' + e.color.rgb.r + ',' + e.color.rgb.g + ',' + e.color.rgb.b + ',' + e.opacity + ')';
-            else s = 'hsla(' + e.color.hsl.h + ',' + e.color.hsl.s + '%,' + e.color.hsl.l + '%,' + e.opacity + ')';
-            return s
-        })),
+                if (e.color.rgb) var s = 'rgba(' + e.color.rgb.r + ',' + e.color.rgb.g + ',' + e.color.rgb.b + ',' + e.opacity + ')';
+                else s = 'hsla(' + e.color.hsl.h + ',' + e.color.hsl.s + '%,' + e.color.hsl.l + '%,' + e.opacity + ')';
+                return s
+            })),
             t = new Blob([a], {
                 type: 'image/svg+xml;charset=utf-8'
             }),
