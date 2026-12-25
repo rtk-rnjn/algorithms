@@ -1,68 +1,81 @@
 {% extends "base.html" %}
 {% from "utils.jinja" import navbar %}
 {% block head %}
-    <style>{{ css }}</style>
-    <style>
-        pre {
-            margin: 0;
-        }
-    </style>
+    <style>{{ css | safe }}</style>
 {% endblock %}
 {% block scripts %}
     <script>
         $(document).ready(function () {
             const $tio = $('#tio');
 
+            $('#copy-code').on('click', function () {
+                const text = document.querySelector('.highlight pre').textContent;
+                const $label = $(this).find('span');
+                navigator.clipboard.writeText(text).then(
+                    () => $label.text('Copied'),
+                    () => $label.text('Copy failed')
+                ).finally(() => setTimeout(() => $label.text('Copy'), 1500));
+            });
+
+            function panel(output, stats) {
+                const $card = $('<div>', { class: 'card rounded-0 h-100 glass' });
+                $('<div>', { class: 'card-body overflow-auto' }).append($('<pre>', { class: 'm-0' }).text(output)).appendTo($card);
+                if (stats) {
+                    $('<div>', { class: 'card-footer' }).append($('<pre>', { class: 'text-body-secondary m-0' }).text(stats)).appendTo($card);
+                }
+                return $card;
+            }
+
             $.ajax({
-                url: `{{ url_for('tio_route') }}`,
+                url: {{ url_for('tio_route') | tojson }},
                 method: 'POST',
                 contentType: 'application/json',
-                data: JSON.stringify({
-                    path: `{{ path }}`
-                }),
+                data: JSON.stringify({ path: {{ path | tojson }} }),
                 success: function (data) {
-                    const stats = `CPU share: ${data.cpu_share}\nSystem time: ${data.sys_time}\nUser time: ${data.user_time}\nReal time: ${data.real_time}`;
-                    $tio.html(`
-                        <div class="card rounded rounded-0 m-0 h-100 bg-transparent" style="backdrop-filter: blur(4px);">
-                            <div class="card-body" style="max-height: auto; overflow-y: auto;">
-                                <pre>${data.output}</pre>
-                            </div>
-                            <div class="card-footer m-0">
-                                <pre class="text-muted m-0">${stats}</pre>
-                            </div>
-                        </div>
-                    `);
-                }
+                    const stats = [
+                        `CPU share: ${data.cpu_share ?? '-'}`,
+                        `System time: ${data.sys_time ?? '-'}`,
+                        `User time: ${data.user_time ?? '-'}`,
+                        `Real time: ${data.real_time ?? '-'}`,
+                    ].join('\n');
+                    $tio.empty().append(panel(data.output ?? '', stats));
+                },
+                error: function () {
+                    $tio.empty().append(panel('Could not run this snippet right now.'));
+                },
             });
         });
     </script>
 {% endblock %}
 {% block content %}
     {{ navbar() }}
-    <div class="container-xl">
-        <div class="mx-5">
-            <p class="font-monospace fs-4 m-0">
-                <a href="{{ url_for("index") }}" class="text-decoration-none text-dark">
-                    <i class="fas fa-arrow-left"></i>
-                </a>
-                <span class="code">{{ path }}</span>
-            </p>
-            <div class="row mt-2">
-                <div class="col">
-                    <div class="card rounded rounded-0 m-0 bg-transparent" style="backdrop-filter: blur(4px);">
-                        <div class="card-body">{{ code | safe }}</div>
-                    </div>
+    <div class="container-xl py-3">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <a href="{{ url_for('browse', subpath=parent) }}" class="btn btn-sm btn-outline-secondary" aria-label="Back to folder">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <span class="font-monospace fs-5 text-break">{{ path }}</span>
+            <span class="badge text-bg-secondary">{{ language }}</span>
+            <span class="badge text-bg-secondary">{{ lines }} lines</span>
+            <div class="btn-group btn-group-sm ms-md-auto" role="group" aria-label="Snippet actions">
+                <button type="button" class="btn btn-outline-secondary" id="copy-code"><i class="fas fa-copy"></i> <span>Copy</span></button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('raw', subpath=path) }}">Raw</a>
+                <a class="btn btn-outline-secondary" href="{{ url_for('download', subpath=path) }}">Download</a>
+                {% if pythontutor_url %}
+                    <a class="btn btn-outline-secondary" href="{{ pythontutor_url }}" target="_blank" rel="noopener noreferrer">Visualize</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-12 col-lg-6">
+                <div class="card rounded-0 glass">
+                    <div class="card-body overflow-auto">{{ code | safe }}</div>
                 </div>
-                <div class="col">
-                    <div class="h-100" id="tio">
-                        <div class="card rounded rounded-0 m-0 h-100 bg-transparent" style="backdrop-filter: blur(4px);">
-                            <div class="card-body" style="max-height: auto; overflow-y: auto;">
-                                <pre>Loading...</pre>
-                            </div>
-                        </div>
-                        <div class="card-footer m-0">
-                            <pre class="text-muted m-0">Loading...</pre>
-                        </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="h-100" id="tio">
+                    <div class="card rounded-0 h-100 glass">
+                        <div class="card-body"><pre class="m-0">Running...</pre></div>
                     </div>
                 </div>
             </div>

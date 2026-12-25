@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "utils.jinja" import navbar %}
+{% block content %}
+    {{ navbar() }}
+    <div class="container py-5 text-center">
+        <p class="display-1 text-body-secondary">{{ code }}</p>
+        <p class="lead">{{ message }}</p>
+        <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Search</a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('browse') }}">Browse</a>
+    </div>
+{% endblock %}

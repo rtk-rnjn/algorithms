@@ -36,14 +36,14 @@
     <script>
         const highlight = (paragraph, substring) => {
             const terms = substring
-                .replace(/(?:^|\s)(?:lang|in):\S+/gi, ' ')
+                .replace(/(?:^|\s)(?:lang|in):\S*/gi, ' ')
                 .trim()
                 .split(/\s+/)
                 .filter(Boolean)
                 .map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-            if (!terms.length) return $('<span>').text(paragraph.slice(0, 240)).html();
-
             const excerpt = paragraph.slice(0, 240);
+            if (!terms.length) return $('<span>').text(excerpt).html();
+
             const regex = new RegExp(`(${terms.join('|')})`, 'gi');
             let lastIndex = 0;
             const $result = $('<span>');
@@ -63,6 +63,7 @@
         $(document).ready(function () {
             const $suggestions = $('#suggestions');
             const $searchField = $('.search-field');
+            const searchUrl = {{ url_for('search_page') | tojson }};
             let pendingRequest;
             let activeIndex = -1;
 
@@ -76,7 +77,7 @@
 
             function showHint(message) {
                 $suggestions.empty().append(
-                    $('<li>', { class: 'list-group-item text-muted text-center bg-transparent', role: 'presentation' }).text(message)
+                    $('<li>', { class: 'list-group-item text-body-secondary text-center bg-transparent', role: 'presentation' }).text(message)
                 );
                 $searchField.attr('aria-expanded', 'false').removeAttr('aria-activedescendant');
                 activeIndex = -1;
@@ -100,7 +101,7 @@
 
                 if (data[0][1] === -1) {
                     const $message = $('<li>', { class: 'list-group-item text-center bg-transparent', role: 'presentation' })
-                        .append($('<p>', { class: 'mb-2 text-muted' }).text(data[0][0]))
+                        .append($('<p>', { class: 'mb-2 text-body-secondary' }).text(data[0][0]))
                         .append($('<a>', {
                             href: 'https://github.com/rtk-rnjn/algorithms/issues/new/choose',
                             class: 'btn btn-sm btn-outline-secondary',
@@ -115,24 +116,31 @@
 
                 data.forEach(function (item, idx) {
                     const path = item[2].split('/').map(encodeURIComponent).join('/');
-                    const $link = $('<a>', { href: `/view/${path}`, class: 'text-dark text-decoration-none' }).text(item[2]);
-                    const $preview = $('<p>', { class: 'text-muted small mb-0 font-monospace' });
+                    const $link = $('<a>', { href: `/view/${path}`, class: 'text-body text-decoration-none' }).text(item[2]);
+                    const $preview = $('<p>', { class: 'text-body-secondary small mb-0 font-monospace' });
                     $preview.html(highlight(item[0], query));
+                    const $header = $('<div>', { class: 'd-flex justify-content-between align-items-center gap-3' }).append($link);
+                    if (item[1] > 0) $header.append($('<span>', { class: 'badge bg-secondary rounded-pill' }).text(item[1]));
                     const $li = $('<li>', {
                         class: 'list-group-item bg-transparent suggestion-item',
                         id: `suggestion-${idx}`,
                         role: 'option',
                         'aria-selected': 'false',
-                    }).append(
-                        $('<div>', { class: 'd-flex justify-content-between align-items-center gap-3' })
-                            .append($link)
-                            .append($('<span>', { class: 'badge bg-secondary rounded-pill' }).text(item[1])),
-                        $preview
-                    );
+                    }).append($header, $preview);
                     $li.on('mouseenter', () => selectSuggestion(idx));
                     $suggestions.append($li);
                     setTimeout(() => $li.addClass('fade-in'), 30 * idx);
                 });
+
+                const $all = $('<li>', {
+                    class: 'list-group-item bg-transparent suggestion-item text-center',
+                    id: `suggestion-${data.length}`,
+                    role: 'option',
+                    'aria-selected': 'false',
+                }).append($('<a>', { href: `${searchUrl}?search=${encodeURIComponent(query)}`, class: 'text-body' }).text('See all results'));
+                $all.on('mouseenter', () => selectSuggestion(data.length));
+                $suggestions.append($all);
+                setTimeout(() => $all.addClass('fade-in'), 30 * data.length);
 
                 $searchField.attr('aria-expanded', 'true');
                 selectSuggestion(0);
@@ -140,28 +148,24 @@
 
             function handleSearchInput() {
                 const searchValue = $searchField.val().trim();
+                if (pendingRequest) pendingRequest.abort();
                 if (searchValue.length === 0) {
-                    if (pendingRequest) pendingRequest.abort();
                     showHint('Enter to search');
                     return;
                 }
 
-                if (pendingRequest) pendingRequest.abort();
                 showHint('Searching...');
-                pendingRequest = $.get(`{{ url_for('auto_complete_route') }}`, { query: searchValue });
+                pendingRequest = $.get({{ url_for('auto_complete_route') | tojson }}, { query: searchValue });
                 pendingRequest.done(data => {
                     if ($searchField.val().trim() === searchValue) renderResults(data, searchValue);
                 });
                 pendingRequest.fail((xhr, status) => {
                     if (status === 'abort' || $searchField.val().trim() !== searchValue) return;
-                    if (xhr.responseJSON) renderResults(xhr.responseJSON, searchValue);
-                    else showHint('Search is temporarily unavailable');
+                    showHint('Search is temporarily unavailable');
                 });
             }
 
-            const debouncedSearch = debounce(handleSearchInput, 250);
-
-            $searchField.on('input', debouncedSearch);
+            $searchField.on('input', debounce(handleSearchInput, 250));
 
             $searchField.on('keydown', function (e) {
                 if (e.key === 'ArrowDown') {
@@ -170,7 +174,7 @@
                 } else if (e.key === 'ArrowUp') {
                     e.preventDefault();
                     selectSuggestion(activeIndex - 1);
-                } else if (e.key === 'Enter') {
+                } else if (e.key === 'Enter' && !e.shiftKey) {
                     const $active = $suggestions.children('[role="option"]').eq(activeIndex);
                     if ($active.find('a').length) {
                         window.location.href = $active.find('a').attr('href');
@@ -187,8 +191,8 @@
     </script>
     <style>
         #suggestions li.active {
-            background: rgba(0, 123, 255, 0.1);
-            outline: 1px solid #007bff;
+            background: var(--bs-primary-bg-subtle);
+            outline: 1px solid var(--bs-primary);
         }
         #suggestions .suggestion-item {
             opacity: 0;
@@ -207,32 +211,36 @@
 {% endblock %}
 {% block content %}
     <div class="min-vh-100">
-        <button class="btn btn-primary rounded rounded-circle shadow-lg position-fixed bottom-0 end-0 m-3" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        <button class="btn btn-primary rounded rounded-circle shadow-lg position-fixed bottom-0 end-0 m-3" aria-label="Back to top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
             <i class="fas fa-arrow-up"></i>
         </button>
         {{ navbar() }}
         <div class="min-vh-100 d-flex align-items-center justify-content-center">
             <div class="container">
                 <h1 class="display-2 text-center mb-5">
-                    Search <span class="text-muted display-3" id="heading-typer"></span>
+                    Search <span class="text-body-secondary display-3" id="heading-typer"></span>
                 </h1>
-                <form action="#" method="POST" autocomplete="off" aria-autocomplete="none" spellcheck="false">
-                    {{ search_form.hidden_tag() }}
+                <form action="{{ url_for('search_page') }}" method="GET" autocomplete="off" aria-autocomplete="none" spellcheck="false">
                     <div class="mb-lg-5 mb-xl-5">
                         {{ search_form.search(class="form-control form-control-lg rounded rounded-0 shadow-none search-field font-monospace", placeholder="Search algorithms, data structures, or code...", role="combobox", **{"aria-autocomplete": "list", "aria-controls": "suggestions", "aria-expanded": "false"}) }}
                         {{ search_form.submit(class="btn btn-outline-secondary rounded rounded-0 d-none") }}
-                        <ul class="list-group mt-0 list-group-flush" id="suggestions" role="listbox" aria-label="Search suggestions">
-                            <li class="list-group-item text-muted text-center bg-transparent" role="presentation">
+                        <ul class="list-group mt-0 list-group-flush glass" id="suggestions" role="listbox" aria-label="Search suggestions">
+                            <li class="list-group-item text-body-secondary text-center bg-transparent" role="presentation">
                                 <kbd>Enter</kbd> to search
                             </li>
                         </ul>
                     </div>
                     <div class="text-center">
-                        <p class="text-muted text-center">
+                        <p class="text-body-secondary text-center">
                             Filter by language with <code>lang:py</code> or by collection with <code>in:algo</code>.
                         </p>
-                        <p class="text-muted text-center">
+                        <p class="text-body-secondary text-center">
                             Example: <code id="tips"></code>
+                        </p>
+                        <p class="text-center">
+                            <a class="link-secondary" href="{{ url_for('browse') }}">Browse everything</a>
+                            &nbsp;/&nbsp;
+                            <a class="link-secondary" href="{{ url_for('random_snippet') }}">Surprise me</a>
                         </p>
                     </div>
                 </form>
@@ -240,7 +248,7 @@
         </div>
         <footer>
             <div class="container text-center">
-                <p class="text-muted">
+                <p class="text-body-secondary">
                     Made with <i class="fas fa-heart text-danger"></i> by <a href="https://github.com/rtk-rnjn/algorithms/graphs/contributors">our awesome contributors</a>
                 </p>
             </div>

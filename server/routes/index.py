@@ -1,35 +1,33 @@
 from __future__ import annotations
 
+import random
 import urllib.parse
+from io import BytesIO
+from pathlib import PurePosixPath
 
 import pygments
 import pygments.lexers
-import yarl
-from flask import render_template, request
+from flask import abort, redirect, render_template, request, send_file, url_for
 from pygments.formatters import HtmlFormatter
-from sqlalchemy import select
 
-from server import app, db
+from server import app
+from server.catalog import find_document, get_documents, list_directory, site_stats
 from server.forms import SearchForm
-from server.models import Code
+from server.search import LANGUAGE_NAMES, resolve_collection, resolve_language
 from server.utils import Tio, parse_output
 
 tio = Tio("", "")
 
 
 def get_pythontutor_url(code: str, language: str) -> str:
-    url = yarl.URL("http://pythontutor.com/") / f"iframe-embed.html#code={urllib.parse.quote(code)}"
+    url = f"http://pythontutor.com/iframe-embed.html#code={urllib.parse.quote(code)}"
     params = {
         "cumulative": "false",
         "py": "3" if language.endswith("py") else language,
         "curInstr": "0",
         "verticalStack": "false",
     }
-    url = str(url)
-    for key, value in params.items():
-        url += str(url) + "&" + key + "=" + value
-
-    return url
+    return f"{url}&{urllib.parse.urlencode(params)}"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -40,20 +38,87 @@ def index():
 
 @app.route("/view/<path:subpath>")
 def view(subpath: str):
-    smt = select(Code.code).where(Code.filename == subpath)
-    result = db.session.execute(smt).first()
-    if result is None:
-        return "File not found", 404
+    document = find_document(subpath)
+    if document is None:
+        abort(404)
 
-    code, css = code_to_html(result.code, subpath)
+    code, css = code_to_html(document.code, document.path)
     return render_template(
         "view.html",
-        path=subpath,
+        path=document.path,
         code=code,
         css=css,
-        code_querystring=urllib.parse.quote(result.code),
-        pythontutor_url=get_pythontutor_url(result.code, subpath.rsplit(".", 1)[-1]),
+        code_querystring=urllib.parse.quote(document.code),
+        pythontutor_url=get_pythontutor_url(document.code, document.language),
+        parent=document.directory or None,
+        language=LANGUAGE_NAMES.get(document.language, document.language),
+        lines=document.lines,
     )
+
+
+@app.route("/browse")
+@app.route("/browse/<path:subpath>")
+def browse(subpath: str = ""):
+    documents = get_documents()
+    language = resolve_language(request.args.get("lang"))
+    listing = list_directory(documents, subpath, language)
+    if listing is None:
+        abort(404)
+
+    crumbs = []
+    current = ""
+    for name in listing.prefix.split("/") if listing.prefix else ():
+        current = f"{current}/{name}".lstrip("/")
+        crumbs.append((name, current))
+
+    languages = {key: LANGUAGE_NAMES.get(key, key) for key in sorted({document.language for document in documents})}
+    return render_template(
+        "browse.html",
+        listing=listing,
+        crumbs=crumbs,
+        language=language,
+        languages=languages,
+    )
+
+
+@app.route("/random")
+def random_snippet():
+    language = resolve_language(request.args.get("lang"))
+    collection = resolve_collection(request.args.get("in"))
+    pool = [
+        document
+        for document in get_documents()
+        if (language is None or document.language == language) and (collection is None or document.collection == collection)
+    ]
+    if not pool:
+        abort(404)
+    return redirect(url_for("view", subpath=random.choice(pool).path))
+
+
+@app.route("/raw/<path:subpath>")
+def raw(subpath: str):
+    document = find_document(subpath)
+    if document is None:
+        abort(404)
+    return app.response_class(document.code, mimetype="text/plain")
+
+
+@app.route("/download/<path:subpath>")
+def download(subpath: str):
+    document = find_document(subpath)
+    if document is None:
+        abort(404)
+    return send_file(
+        BytesIO(document.code.encode("utf-8")),
+        as_attachment=True,
+        download_name=PurePosixPath(document.path).name,
+        mimetype="text/plain",
+    )
+
+
+@app.route("/stats")
+def stats_page():
+    return render_template("stats.html", stats=site_stats(get_documents()))
 
 
 def code_to_html(code: str, filename: str) -> tuple[str, str]:
@@ -72,15 +137,16 @@ def code_to_html(code: str, filename: str) -> tuple[str, str]:
 
 @app.route("/tio/", methods=["POST"])
 async def tio_route():
-    path: str = request.get_json().get("path", "")
+    payload = request.get_json()
+    path = payload.get("path") if isinstance(payload, dict) else None
+    if not isinstance(path, str) or not path:
+        abort(400, description="A snippet path is required")
+    document = find_document(path)
+    if document is None:
+        abort(404)
 
-    smt = select(Code.code).where(Code.filename == path)
-    result = db.session.execute(smt).first()
-    if result is None:
-        return "File not found", 404
-
-    lang = path.rsplit(".", 1)[-1]
-    code = result.code
+    lang = document.language
+    code = document.code
 
     tio.init(lang, code)
     st: str = await tio.send()

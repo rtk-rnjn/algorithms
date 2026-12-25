@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "utils.jinja" import navbar %}
+{% block content %}
+    {{ navbar() }}
+    <div class="container-xl py-3">
+        <form action="{{ url_for('search_page') }}" method="GET" class="mb-3" role="search" autocomplete="off" spellcheck="false">
+            <div class="input-group">
+                <input type="search" name="search" value="{{ query }}" class="form-control form-control-lg rounded-0 shadow-none font-monospace"
+                       placeholder="e.g. two sum lang:cpp" aria-label="Search">
+                <button class="btn btn-outline-secondary rounded-0" type="submit"><i class="fas fa-search"></i> Search</button>
+            </div>
+        </form>
+
+        {% if query %}
+            <p class="text-body-secondary">
+                {{ total }} result{{ '' if total == 1 else 's' }}
+                {% if parsed.language %}· language <code>{{ parsed.language }}</code>{% endif %}
+                {% if parsed.directory %}· in <code>{{ parsed.directory }}</code>{% endif %}
+                {% for item in parsed.ignored %}· ignored <code>{{ item }}</code>{% endfor %}
+            </p>
+            {% if results %}
+                <ul class="list-group glass">
+                    {% for r in results %}
+                        <li class="list-group-item bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center gap-3">
+                                <a class="text-body font-monospace text-break" href="{{ url_for('view', subpath=r.document.path) }}">{{ r.document.path }}</a>
+                                <span class="text-nowrap">
+                                    <span class="badge text-bg-secondary">{{ r.document.language | language_name }}</span>
+                                    {% if r.matched_in == 'code' %}<span class="badge text-bg-info">in code</span>{% endif %}
+                                </span>
+                            </div>
+                            {% if r.snippet %}
+                                <pre class="text-body-secondary small mb-0 mt-1 font-monospace text-wrap">{{ r.snippet | highlight(terms) }}</pre>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if pages > 1 %}
+                    <nav class="mt-3" aria-label="Pagination">
+                        <ul class="pagination">
+                            <li class="page-item {{ 'disabled' if page <= 1 }}">
+                                <a class="page-link" href="{{ url_for('search_page', search=query, page=page - 1) }}">Previous</a>
+                            </li>
+                            <li class="page-item disabled"><span class="page-link">Page {{ page }} of {{ pages }}</span></li>
+                            <li class="page-item {{ 'disabled' if page >= pages }}">
+                                <a class="page-link" href="{{ url_for('search_page', search=query, page=page + 1) }}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <p>Nothing matched. Try fewer words, or <a href="{{ url_for('browse') }}">browse all snippets</a>.
+                    You can also <a href="https://github.com/rtk-rnjn/algorithms/issues/new/choose">suggest a snippet</a>.</p>
+            {% endif %}
+        {% else %}
+            <p class="text-body-secondary">Type a name or topic. Narrow it with <code>lang:py</code> or <code>in:algo</code>.</p>
+        {% endif %}
+    </div>
+{% endblock %}

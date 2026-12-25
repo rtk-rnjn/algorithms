@@ -1,32 +1,41 @@
 from __future__ import annotations
 
-from flask import jsonify, request
-from sqlalchemy import select
+import math
 
-from server import app, db
-from server.models import Code
-from server.search import parse_search_query, search_codes
+from flask import render_template, request
+
+from server import app
+from server.catalog import get_documents
+from server.search import LANGUAGE_NAMES, highlight_html, parse_search_query, search_documents, tokenize
+
+RESULTS_PER_PAGE = 20
 
 
-def auto_complete(query: str) -> list[tuple[str, int, str]]:
+@app.template_filter("language_name")
+def language_name(language: str) -> str:
+    return LANGUAGE_NAMES.get(language, language)
+
+
+app.add_template_filter(highlight_html, "highlight")
+
+
+@app.route("/search")
+def search_page():
+    query = request.args.get("search", "").strip()
     parsed = parse_search_query(query)
-    statement = select(Code.filename, Code.code)
-    if parsed.language:
-        statement = statement.where(Code.filename.endswith(f".{parsed.language}"))
-    if parsed.directory:
-        statement = statement.where(Code.filename.startswith(f"{parsed.directory}/"))
+    all_results = search_documents(query, get_documents(), limit=None)
+    total = len(all_results)
+    pages = max(1, math.ceil(total / RESULTS_PER_PAGE))
+    page = min(max(request.args.get("page", 1, type=int), 1), pages)
+    start = (page - 1) * RESULTS_PER_PAGE
 
-    documents = db.session.execute(statement).all()
-    return search_codes(parsed.text, ((row.filename, row.code) for row in documents))
-
-
-@app.route("/auto-complete", methods=["GET"])
-def auto_complete_route():
-    query = request.args.get("query", "")
-
-    results: list[tuple[str, int, str]] = auto_complete(query)
-
-    if not results:
-        return [["No results found", -1, "Please contribute by adding more code snippets by opening a PR"]], 404
-
-    return jsonify(results), 200
+    return render_template(
+        "search.html",
+        query=query,
+        parsed=parsed,
+        results=all_results[start : start + RESULTS_PER_PAGE],
+        total=total,
+        page=page,
+        pages=pages,
+        terms=tokenize(parsed.text),
+    )

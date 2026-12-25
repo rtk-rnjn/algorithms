@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "utils.jinja" import navbar %}
+{% block content %}
+    {{ navbar() }}
+    <div class="container-xl py-3">
+        <h1 class="h3 mb-3">Library stats</h1>
+        <p class="text-body-secondary">{{ stats.total_files }} snippets, {{ stats.total_lines }} lines of code.</p>
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <table class="table glass">
+                    <caption class="caption-top">By language</caption>
+                    <tbody>
+                        {% for item in stats.languages %}
+                            <tr>
+                                <td><a class="text-body" href="{{ url_for('browse', lang=item.key) }}">{{ item.name }}</a></td>
+                                <td class="text-end">{{ item.count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-12 col-md-6">
+                <table class="table glass">
+                    <caption class="caption-top">By collection</caption>
+                    <tbody>
+                        {% for item in stats.collections %}
+                            <tr>
+                                <td><a class="text-body" href="{{ url_for('browse', subpath=item.name) }}">{{ item.name }}</a></td>
+                                <td class="text-end">{{ item.count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

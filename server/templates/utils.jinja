@@ -1,69 +1,108 @@
 {% macro navbar() %}
-    <nav class="navbar navbar-expand-lg navbar-custom">
+    <nav class="navbar navbar-expand-lg">
     <div class="container-fluid">
-        <a class="navbar-brand" href="#" id="repo-heading">
-            <i class="fab fa-github"></i> <span id="repo-name">Loading...</span>
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+            <img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="24" height="24">
+            Algorithms
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false"
             aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarContent">
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('browse') }}">Browse</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('random_snippet') }}">Random</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('stats_page') }}">Stats</a></li>
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
                 <li class="nav-item">
-                    <a class="nav-link" href="#" id="stars">
-                        <i class="fas fa-star"></i> Stars: <span class="badge bg-warning text-dark">0</span>
+                    <a class="nav-link" href="https://github.com/rtk-rnjn/algorithms" id="repo-heading">
+                        <i class="fab fa-github"></i> <span id="repo-name">rtk-rnjn/algorithms</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" id="forks">
-                        <i class="fas fa-code-branch"></i> Forks: <span class="badge bg-secondary">0</span>
+                    <a class="nav-link" href="https://github.com/rtk-rnjn/algorithms" id="stars">
+                        <i class="fas fa-star"></i> Stars: <span class="badge bg-warning text-dark">–</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" id="last-commit">
-                        <i class="fas fa-clock"></i> Last Commit: <span class="badge bg-info">Loading...</span>
+                    <a class="nav-link" href="https://github.com/rtk-rnjn/algorithms" id="forks">
+                        <i class="fas fa-code-branch"></i> Forks: <span class="badge bg-secondary">–</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#" id="workflow-status">
-                        <i class="fas fa-tasks"></i> Workflow: <span class="badge bg-success">Loading...</span>
+                    <a class="nav-link" href="https://github.com/rtk-rnjn/algorithms/commits" id="last-commit">
+                        <i class="fas fa-clock"></i> Last Commit: <span class="badge bg-info text-dark">–</span>
                     </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="https://github.com/rtk-rnjn/algorithms/actions" id="workflow-status">
+                        <i class="fas fa-tasks"></i> Workflow: <span class="badge bg-secondary">–</span>
+                    </a>
+                </li>
+                <li class="nav-item ms-lg-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-toggle aria-label="Change theme">
+                        <i class="fas fa-adjust"></i>
+                    </button>
                 </li>
             </ul>
         </div>
     </div>
 </nav>
 <script>
-    $(document).ready(async function () {
-        const owner = 'rtk-rnjn';
-        const repo = 'algorithms';
+    /* GitHub numbers are cosmetic: cache them (the unauthenticated API allows 60 calls/hour/IP),
+       and never let a failed call break the page. */
+    (function () {
+        var base = 'https://api.github.com/repos/rtk-rnjn/algorithms';
+        var KEY = 'gh-stats-v2';
+        var TTL = 10 * 60 * 1000;
 
-        let repoData = await $.getJSON(`https://api.github.com/repos/${owner}/${repo}`);
-        let commitsData = await $.getJSON(`https://api.github.com/repos/${owner}/${repo}/commits`);
-        let workflowsData = await $.getJSON(`https://api.github.com/repos/${owner}/${repo}/actions/runs`);
+        function badge(selector, text, tone) {
+            var el = document.querySelector(selector + ' .badge');
+            if (!el) return;
+            el.textContent = text;
+            if (tone) el.className = 'badge ' + tone;
+        }
 
-        $('#repo-name').text(repoData.full_name);
-        $('#repo-heading').attr('href', repoData.html_url);
+        function paint(data) {
+            if (data.repo) {
+                document.getElementById('repo-name').textContent = data.repo.full_name;
+                badge('#stars', data.repo.stargazers_count);
+                badge('#forks', data.repo.forks_count);
+            }
+            if (data.commit) {
+                badge('#last-commit', new Date(data.commit.commit.author.date).toLocaleDateString());
+                document.getElementById('last-commit').href = data.commit.html_url;
+            }
+            if (data.run) {
+                var state = data.run.status === 'completed' ? (data.run.conclusion || 'completed') : data.run.status;
+                var tone = state === 'success' ? 'bg-success' : (state === 'failure' ? 'bg-danger' : 'bg-secondary');
+                badge('#workflow-status', state, tone);
+                document.getElementById('workflow-status').href = data.run.html_url;
+            }
+        }
 
-        $('#stars .badge').text(repoData.stargazers_count);
-        $('#stars').attr('href', repoData.html_url);
+        var cached = null;
+        try { cached = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { /* ignore */ }
+        if (cached && Date.now() - cached.at < TTL) { paint(cached.data); return; }
 
-        $('#forks .badge').text(repoData.forks_count);
-        $('#forks').attr('href', repoData.html_url);
+        function get(url) {
+            return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+        }
 
-        $('#last-commit .badge').text(new Date(commitsData[0].commit.author.date).toLocaleString());
-        $('#last-commit').attr('href', commitsData[0].html_url);
-
-        const latestRun = workflowsData.workflow_runs[0];
-        const workflowStatus = latestRun.status === 'completed' ? 'Success' : latestRun.status;
-        $('#workflow-status .badge').text(workflowStatus);
-        $('#workflow-status').attr('href', latestRun.html_url);
-
-        $('html, body').animate({
-            scrollTop: $(document).height()
-        }, 'smooth');
-       
-    });
+        Promise.allSettled([get(base), get(base + '/commits?per_page=1'), get(base + '/actions/runs?per_page=1')])
+            .then(function (res) {
+                var data = {
+                    repo: res[0].status === 'fulfilled' ? res[0].value : null,
+                    commit: res[1].status === 'fulfilled' ? res[1].value[0] : null,
+                    run: res[2].status === 'fulfilled' ? res[2].value.workflow_runs[0] : null,
+                };
+                paint(data);
+                if (data.repo) {
+                    try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) { /* ignore */ }
+                }
+            });
+    })();
 </script>
 {% endmacro %}

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "utils.jinja" import navbar %}
-{% block head %}<style>{{ css }}</style>{% endblock %}
+{% block head %}<style>{{ css | safe }}</style>{% endblock %}
 {% block scripts %}
     <script>
         $(document).ready(function () {
@@ -31,16 +31,16 @@
         <div class="container">
             <div class="row">
                 <div class="col-12">
-                    <h1 class="display-3 text-center mb-5 text-dark">Commit Graph</h1>
+                    <h1 class="display-3 text-center mb-5">Commit Graph</h1>
                 </div>
                 <div class="col-12">
                     <div class="overflow-hidden" id="commits" style="height: 50vh" tabindex="0">{{ html | safe }}</div>
                     <div class="text-center mt-4">
                         <p>
-                            <kbd class="text-white">SPACE</kbd> to scroll
+                            <kbd>SPACE</kbd> to scroll
                         </p>
                         <p>
-                            <kbd class="text-white">SHIFT</kbd> + <kbd class="text-white">SPACE</kbd> to reverse
+                            <kbd>SHIFT</kbd> + <kbd>SPACE</kbd> to reverse
                         </p>
                     </div>
                 </div>

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "utils.jinja" import navbar %}
+{% block content %}
+    {{ navbar() }}
+    <div class="container-xl py-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb font-monospace">
+                <li class="breadcrumb-item"><a href="{{ url_for('browse') }}">root</a></li>
+                {% for name, path in crumbs %}
+                    {% if loop.last %}
+                        <li class="breadcrumb-item active" aria-current="page">{{ name }}</li>
+                    {% else %}
+                        <li class="breadcrumb-item"><a href="{{ url_for('browse', subpath=path) }}">{{ name }}</a></li>
+                    {% endif %}
+                {% endfor %}
+            </ol>
+        </nav>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-sm {{ 'btn-secondary' if not language else 'btn-outline-secondary' }}"
+               href="{{ url_for('browse', subpath=listing.prefix) }}">All languages</a>
+            {% for key, name in languages.items() %}
+                <a class="btn btn-sm {{ 'btn-secondary' if language == key else 'btn-outline-secondary' }}"
+                   href="{{ url_for('browse', subpath=listing.prefix, lang=key) }}">{{ name }}</a>
+            {% endfor %}
+        </div>
+        {% if not listing.directories and not listing.files %}
+            <p class="text-body-secondary">Nothing here for this language yet.
+                <a href="https://github.com/rtk-rnjn/algorithms/issues/new/choose">Suggest a snippet</a>.</p>
+        {% else %}
+            <ul class="list-group glass">
+                {% for name, count in listing.directories %}
+                    <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center">
+                        <a class="text-body text-decoration-none font-monospace"
+                           href="{{ url_for('browse', subpath=(listing.prefix ~ '/' ~ name) if listing.prefix else name, lang=language) }}">
+                            <i class="fas fa-folder text-warning"></i> {{ name }}
+                        </a>
+                        <span class="badge bg-secondary rounded-pill">{{ count }}</span>
+                    </li>
+                {% endfor %}
+                {% for doc in listing.files %}
+                    <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center gap-3">
+                        <a class="text-body text-decoration-none font-monospace text-break"
+                           href="{{ url_for('view', subpath=doc.path) }}">
+                            <i class="far fa-file-code"></i> {{ doc.path.rsplit('/', 1)[-1] }}
+                        </a>
+                        <span class="text-body-secondary small text-nowrap">{{ doc.language | language_name }} · {{ doc.lines }} lines</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endblock %}
