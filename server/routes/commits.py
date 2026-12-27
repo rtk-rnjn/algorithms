@@ -14,7 +14,7 @@ from pygments_ansi_color import ExtendedColorHtmlFormatterMixin, color_tokens
 from server import app
 
 COMMAND = r"git log --graph --abbrev-commit --decorate --date=relative --all --color"
-FILE_PATH = f"{app.static_folder}/commits.txt"
+FILE_PATH = "/tmp/commits.txt"
 
 
 with open(FILE_PATH, "w") as file:

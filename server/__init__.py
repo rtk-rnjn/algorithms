@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from flask import Flask
 from flask_security.core import Security
 from flask_security.datastore import SQLAlchemyUserDatastore
@@ -22,8 +24,7 @@ from server.loader import sync_snippets
 
 with app.app_context():
     db.create_all()
-    sync_snippets()
+    sync_snippets(os.path.dirname(app.root_path))
 
-# Keep whatever import you already use for the git-graph module next to these.
 from server import api as api
 from server import routes as routes

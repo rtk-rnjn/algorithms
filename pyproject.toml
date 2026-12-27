@@ -3,6 +3,50 @@ name = "Algorithms"
 version = "1.0.0"
 readme = "README.md"
 requires-python = ">=3.14"
+dependencies = [
+    "aiohappyeyeballs",
+    "aiohttp",
+    "aiosignal",
+    "asgiref",
+    "attrs",
+    "blinker",
+    "click",
+    "dnspython",
+    "email_validator",
+    "Flask",
+    "Flask-Login",
+    "Flask-Principal",
+    "Flask-Security",
+    "Flask-SQLAlchemy",
+    "Flask-WTF",
+    "frozenlist",
+    "greenlet",
+    "h11",
+    "idna",
+    "importlib_resources",
+    "itsdangerous",
+    "Jinja2",
+    "MarkupSafe",
+    "multidict",
+    "mypy-extensions",
+    "packaging",
+    "passlib",
+    "pathspec",
+    "platformdirs",
+    "propcache",
+    "Pygments",
+    "pygments-ansi-color",
+    "python-dotenv",
+    "RapidFuzz",
+    "setuptools",
+    "SQLAlchemy",
+    "typing_extensions",
+    "uvicorn",
+    "uvloop",
+    "Werkzeug",
+    "WTForms",
+    "yarl",
+]
 
 [tool.ruff]
 line-length = 150
@@ -33,10 +77,13 @@ docstring-code-format = true
 
 [tool.pyright]
 typeCheckingMode = "basic"
-pythonVersion = "3.15"
+pythonVersion = ">=3.14"
 venvPath = "."
 venv = ".venv"
 reportUnnecessaryTypeIgnoreComment = "warning"
 
 [tool.ruff.lint.mccabe]
 max-complexity = 15
+
+[tool.vercel]
+entrypoint = "server:app"
