@@ -48,6 +48,18 @@ class ServerRouteTests(unittest.TestCase):
         self.assertIn('data-panel="output-panel"', page)
         self.assertIn('querySelector(\'.highlight td.code pre\')', page)
 
+    def test_search_filter_pills_apply_and_remove_qualifiers(self) -> None:
+        client = app.test_client()
+        response = client.get("/search", query_string={"search": "two sum lang:py in:cp"})
+        page = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('value="two sum lang:py in:cp"', page)
+        self.assertIn("Language: Python", page)
+        self.assertIn("Category: CP", page)
+        self.assertIn("search=two+sum+in:cp", page)
+        self.assertIn("search=two+sum+lang:py", page)
+
     def test_pages_render_and_snippet_actions_work(self) -> None:
         client = app.test_client()
 

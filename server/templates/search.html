@@ -18,6 +18,20 @@
                 {% if parsed.directory %}· in <code>{{ parsed.directory }}</code>{% endif %}
                 {% for item in parsed.ignored %}· ignored <code>{{ item }}</code>{% endfor %}
             </p>
+            {% if parsed.language or parsed.directory %}
+                <div class="d-flex flex-wrap gap-2 mb-3" aria-label="Active search filters">
+                    {% if parsed.language %}
+                        <a class="badge rounded-pill text-bg-primary text-decoration-none" href="{{ url_for('search_page', search=without_language) }}">
+                            Language: {{ parsed.language | language_name }} <span aria-hidden="true">×</span>
+                        </a>
+                    {% endif %}
+                    {% if parsed.directory %}
+                        <a class="badge rounded-pill text-bg-primary text-decoration-none" href="{{ url_for('search_page', search=without_directory) }}">
+                            Category: {{ parsed.directory }} <span aria-hidden="true">×</span>
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
             {% if results %}
                 <ul class="list-group glass">
                     {% for r in results %}
@@ -25,7 +39,10 @@
                             <div class="d-flex justify-content-between align-items-center gap-3">
                                 <a class="text-body font-monospace text-break" href="{{ url_for('view', subpath=r.document.path) }}">{{ r.document.path }}</a>
                                 <span class="text-nowrap">
-                                    <span class="badge text-bg-secondary">{{ r.document.language | language_name }}</span>
+                                    <a class="badge rounded-pill text-decoration-none {{ 'text-bg-primary' if parsed.language == r.document.language else 'text-bg-secondary' }}"
+                                       href="{{ url_for('search_page', search=filter_links[r.document.path].language) }}">{{ r.document.language | language_name }}</a>
+                                    <a class="badge rounded-pill text-decoration-none {{ 'text-bg-primary' if parsed.directory == r.document.collection else 'text-bg-secondary' }}"
+                                       href="{{ url_for('search_page', search=filter_links[r.document.path].directory) }}">{{ r.document.collection }}</a>
                                     {% if r.matched_in == 'code' %}<span class="badge text-bg-info">in code</span>{% endif %}
                                 </span>
                             </div>
