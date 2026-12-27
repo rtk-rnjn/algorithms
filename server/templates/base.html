@@ -4,10 +4,9 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="color-scheme" content="light dark">
-        <title>
-            Algorithms
-            {% if page_title %}- {{ page_title }}{% endif %}
-        </title>
+        <title>{{ page_title|default("Algorithms") }}</title>
+        <meta name="description" content="{{ meta_description|default('Browse and search algorithm and data structure code snippets.') }}">
+        {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
         <script src="{{ url_for('static', filename='scripts/theme.js') }}"></script>
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
         <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">

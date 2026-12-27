@@ -21,3 +21,4 @@ REMEMBER_COOKIE_SAMESITE = "strict"
 SESSION_COOKIE_SAMESITE = "strict"
 
 TEMPLATES_AUTO_RELOAD = True
+SITE_URL = os.getenv("SITE_URL", "https://algorithms.vision-labs.site").rstrip("/")

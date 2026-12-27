@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import unittest
+import xml.etree.ElementTree as ET
 from urllib.parse import quote
 
 import pygments
+from flask import url_for
 
 from server import app
 from server.catalog import get_documents
@@ -59,6 +61,45 @@ class ServerRouteTests(unittest.TestCase):
         self.assertIn("Category: CP", page)
         self.assertIn("search=two+sum+in:cp", page)
         self.assertIn("search=two+sum+lang:py", page)
+
+    def test_sitemap_robots_and_snippet_canonical_metadata(self) -> None:
+        client = app.test_client()
+        with app.app_context():
+            documents = get_documents()[:2]
+
+        original_site_url = app.config["SITE_URL"]
+        app.config["SITE_URL"] = "https://example.test"
+        try:
+            sitemap_response = client.get("/sitemap.xml")
+            sitemap = ET.fromstring(sitemap_response.data)
+            namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+            locations = [node.text for node in sitemap.findall("s:url/s:loc", namespace)]
+
+            self.assertEqual(sitemap_response.status_code, 200)
+            self.assertEqual(sitemap_response.mimetype, "application/xml")
+            self.assertIn("https://example.test/", locations)
+            with app.test_request_context():
+                expected_urls = [f"https://example.test{url_for('view', subpath=document.path)}" for document in documents]
+            for expected_url in expected_urls:
+                self.assertIn(expected_url, locations)
+
+            robots = client.get("/robots.txt")
+            self.assertEqual(robots.status_code, 200)
+            self.assertIn("Sitemap: https://example.test/sitemap.xml", robots.get_data(as_text=True))
+
+            pages = [
+                client.get(f"/view/{quote(document.path, safe='/')}").get_data(as_text=True)
+                for document in documents
+            ]
+            self.assertNotEqual(
+                [page.split("<title>", 1)[1].split("</title>", 1)[0] for page in pages][0],
+                [page.split("<title>", 1)[1].split("</title>", 1)[0] for page in pages][1],
+            )
+            for page, expected_url in zip(pages, expected_urls):
+                self.assertIn(f'href="{expected_url}"', page)
+                self.assertIn('<meta name="description" content="View, run, and compare', page)
+        finally:
+            app.config["SITE_URL"] = original_site_url
 
     def test_pages_render_and_snippet_actions_work(self) -> None:
         client = app.test_client()

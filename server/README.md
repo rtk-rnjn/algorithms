@@ -14,7 +14,9 @@ finds Python algorithm snippets despite the typo.
 
 ## Development
 
-<!-- TODO -->
+Set `SITE_URL` to the public site origin when generating snippet canonical URLs,
+`/sitemap.xml`, and `/robots.txt`. It defaults to
+`https://algorithms.vision-labs.site`.
 
 ## Contributing
 

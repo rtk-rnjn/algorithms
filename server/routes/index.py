@@ -3,6 +3,7 @@ from __future__ import annotations
 import random
 import re
 import urllib.parse
+import xml.etree.ElementTree as ET
 from io import BytesIO
 from pathlib import PurePosixPath
 
@@ -60,6 +61,7 @@ def view(subpath: str):
     sibling_index = next(index for index, item in enumerate(siblings) if item.path == document.path)
 
     code, css = code_to_html(document.code, document.path)
+    site_url = app.config["SITE_URL"].rstrip("/")
     return render_template(
         "view.html",
         path=document.path,
@@ -74,6 +76,9 @@ def view(subpath: str):
         parent=document.directory or None,
         language=LANGUAGE_NAMES.get(document.language, document.language),
         lines=document.lines,
+        page_title=f"{PurePosixPath(document.path).name} - {document.directory} | Algorithms",
+        meta_description=f"View, run, and compare {document.path} ({LANGUAGE_NAMES.get(document.language, document.language)}) on Algorithms.",
+        canonical_url=f"{site_url}{url_for('view', subpath=document.path)}",
     )
 
 
@@ -140,6 +145,25 @@ def download(subpath: str):
 @app.route("/stats")
 def stats_page():
     return render_template("stats.html", stats=site_stats(get_documents()))
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    root = ET.Element("urlset", xmlns=namespace)
+    site_url = app.config["SITE_URL"].rstrip("/")
+    paths = [url_for("index"), *(url_for("view", subpath=document.path) for document in get_documents())]
+    for path in paths:
+        entry = ET.SubElement(root, f"{{{namespace}}}url")
+        ET.SubElement(entry, f"{{{namespace}}}loc").text = f"{site_url}{path}"
+    content = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    return app.response_class(content, mimetype="application/xml")
+
+
+@app.route("/robots.txt")
+def robots():
+    site_url = app.config["SITE_URL"].rstrip("/")
+    return app.response_class(f"User-agent: *\nAllow: /\nSitemap: {site_url}/sitemap.xml\n", mimetype="text/plain")
 
 
 def lexer_for(filename: str):
