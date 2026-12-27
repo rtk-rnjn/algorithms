@@ -70,11 +70,7 @@ def find_language_versions(document: Document, documents: Sequence[Document] | N
     catalog = get_documents() if documents is None else documents
     aliases = next((group for group in _EXPLICIT_RELATED_GROUPS if document.path in group), set())
     key = _language_match_key(document)
-    matches = [
-        item
-        for item in catalog
-        if _language_match_key(item) == key or item.path in aliases
-    ]
+    matches = [item for item in catalog if _language_match_key(item) == key or item.path in aliases]
     return sorted(matches, key=lambda item: (LANGUAGE_NAMES.get(item.language, item.language).casefold(), item.path.casefold()))
 
 

@@ -48,7 +48,7 @@ class ServerRouteTests(unittest.TestCase):
         self.assertIn("CP", page)
         self.assertIn('data-panel="code-panel"', page)
         self.assertIn('data-panel="output-panel"', page)
-        self.assertIn('querySelector(\'.highlight td.code pre\')', page)
+        self.assertIn("querySelector('.highlight td.code pre')", page)
 
     def test_search_filter_pills_apply_and_remove_qualifiers(self) -> None:
         client = app.test_client()
@@ -87,12 +87,9 @@ class ServerRouteTests(unittest.TestCase):
             self.assertEqual(robots.status_code, 200)
             self.assertIn("Sitemap: https://example.test/sitemap.xml", robots.get_data(as_text=True))
 
-            pages = [
-                client.get(f"/view/{quote(document.path, safe='/')}").get_data(as_text=True)
-                for document in documents
-            ]
+            pages = [client.get(f"/view/{quote(document.path, safe='/')}").get_data(as_text=True) for document in documents]
             self.assertNotEqual(
-                [page.split("<title>", 1)[1].split("</title>", 1)[0] for page in pages][0],
+                next(page.split("<title>", 1)[1].split("</title>", 1)[0] for page in pages),
                 [page.split("<title>", 1)[1].split("</title>", 1)[0] for page in pages][1],
             )
             for page, expected_url in zip(pages, expected_urls):
