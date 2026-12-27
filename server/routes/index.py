@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+import re
 import urllib.parse
 from io import BytesIO
 from pathlib import PurePosixPath
@@ -30,6 +31,10 @@ def get_pythontutor_url(code: str, language: str) -> str:
     return f"{url}&{urllib.parse.urlencode(params)}"
 
 
+def natural_sort_key(value: str) -> tuple[tuple[int, int | str], ...]:
+    return tuple((1, int(part)) if part.isdigit() else (0, part) for part in re.split(r"(\d+)", value.casefold()))
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     search_form: SearchForm = SearchForm()
@@ -42,12 +47,27 @@ def view(subpath: str):
     if document is None:
         abort(404)
 
+    crumbs = []
+    current = ""
+    for name in document.directory.split("/") if document.directory else ():
+        current = f"{current}/{name}".lstrip("/")
+        crumbs.append((name, current))
+
+    siblings = sorted(
+        (item for item in get_documents() if item.directory == document.directory),
+        key=lambda item: natural_sort_key(PurePosixPath(item.path).name),
+    )
+    sibling_index = next(index for index, item in enumerate(siblings) if item.path == document.path)
+
     code, css = code_to_html(document.code, document.path)
     return render_template(
         "view.html",
         path=document.path,
         code=code,
         css=css,
+        crumbs=crumbs,
+        previous=siblings[sibling_index - 1] if sibling_index > 0 else None,
+        next=siblings[sibling_index + 1] if sibling_index + 1 < len(siblings) else None,
         code_querystring=urllib.parse.quote(document.code),
         pythontutor_url=get_pythontutor_url(document.code, document.language),
         parent=document.directory or None,

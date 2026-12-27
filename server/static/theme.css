@@ -26,8 +26,11 @@ html[data-bs-theme="dark"] { color-scheme: dark; }
 .highlighttable .code pre { color: var(--bs-body-color); }
 .highlighttable a { color: inherit; text-decoration: none; }
 .highlighttable a:hover { color: var(--bs-link-color); }
-.code-line:target { background-color: rgba(var(--bs-warning-rgb), .2); }
 .code-line.line-highlight { background-color: rgba(var(--bs-warning-rgb), .28); }
+
+@media (max-width: 991.98px) {
+    .snippet-panel:not(.active) { display: none; }
+}
 
 /* ANSI git graph is coloured for white: flip lightness, keep hue. */
 [data-bs-theme="dark"] #commits { filter: invert(1) hue-rotate(180deg); }

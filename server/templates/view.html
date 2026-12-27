@@ -9,13 +9,36 @@
             const $tio = $('#tio');
 
             $('#copy-code').on('click', function () {
-                const text = document.querySelector('.highlight pre').textContent;
+                const text = document.querySelector('.highlight td.code pre').textContent;
                 const $label = $(this).find('span');
                 navigator.clipboard.writeText(text).then(
                     () => $label.text('Copied'),
                     () => $label.text('Copy failed')
                 ).finally(() => setTimeout(() => $label.text('Copy'), 1500));
             });
+
+            $('.snippet-tab').on('click', function () {
+                const selected = $(this).data('panel');
+                $('.snippet-tab').removeClass('active').attr('aria-selected', 'false');
+                $(this).addClass('active').attr('aria-selected', 'true');
+                $('.snippet-panel').each(function () {
+                    $(this).toggleClass('active', this.id === selected);
+                });
+            });
+
+            function highlightLine() {
+                const match = window.location.hash.match(/^#L([1-9]\d*)$/);
+                $('.code-line.line-highlight').removeClass('line-highlight');
+                if (!match) return;
+                const line = document.getElementById(`code-line-${match[1]}`);
+                if (line) {
+                    line.classList.add('line-highlight');
+                    line.scrollIntoView({ block: 'center' });
+                }
+            }
+
+            $(window).on('hashchange', highlightLine);
+            highlightLine();
 
             function panel(output, stats) {
                 const $card = $('<div>', { class: 'card rounded-0 h-100 glass' });
@@ -50,6 +73,15 @@
 {% block content %}
     {{ navbar() }}
     <div class="container-xl py-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb font-monospace">
+                <li class="breadcrumb-item"><a href="{{ url_for('browse') }}">root</a></li>
+                {% for name, crumb_path in crumbs %}
+                    <li class="breadcrumb-item"><a href="{{ url_for('browse', subpath=crumb_path) }}">{{ name }}</a></li>
+                {% endfor %}
+                <li class="breadcrumb-item active text-break" aria-current="page">{{ path.rsplit('/', 1)[-1] }}</li>
+            </ol>
+        </nav>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
             <a href="{{ url_for('browse', subpath=parent) }}" class="btn btn-sm btn-outline-secondary" aria-label="Back to folder">
                 <i class="fas fa-arrow-left"></i>
@@ -66,13 +98,31 @@
                 {% endif %}
             </div>
         </div>
+        <div class="d-flex justify-content-between mb-3">
+            {% if previous %}
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('view', subpath=previous.path) }}">← {{ previous.path.rsplit('/', 1)[-1] }}</a>
+            {% else %}
+                <span></span>
+            {% endif %}
+            {% if next %}
+                <a class="btn btn-sm btn-outline-secondary ms-auto" href="{{ url_for('view', subpath=next.path) }}">{{ next.path.rsplit('/', 1)[-1] }} →</a>
+            {% endif %}
+        </div>
+        <ul class="nav nav-tabs d-lg-none mb-3" role="tablist" aria-label="Snippet panels">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link snippet-tab active" type="button" role="tab" aria-selected="true" data-panel="code-panel">Code</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link snippet-tab" type="button" role="tab" aria-selected="false" data-panel="output-panel">Output</button>
+            </li>
+        </ul>
         <div class="row g-3">
-            <div class="col-12 col-lg-6">
+            <div class="col-12 col-lg-6 snippet-panel active" id="code-panel">
                 <div class="card rounded-0 glass">
                     <div class="card-body overflow-auto">{{ code | safe }}</div>
                 </div>
             </div>
-            <div class="col-12 col-lg-6">
+            <div class="col-12 col-lg-6 snippet-panel" id="output-panel">
                 <div class="h-100" id="tio">
                     <div class="card rounded-0 h-100 glass">
                         <div class="card-body"><pre class="m-0">Running...</pre></div>

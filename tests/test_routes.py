@@ -7,7 +7,7 @@ import pygments
 
 from server import app
 from server.catalog import get_documents
-from server.routes.index import code_to_html, get_pythontutor_url, lexer_for
+from server.routes.index import code_to_html, get_pythontutor_url, lexer_for, natural_sort_key
 
 
 class ServerRouteTests(unittest.TestCase):
@@ -26,6 +26,27 @@ class ServerRouteTests(unittest.TestCase):
         self.assertIn('id="L1"', html)
         self.assertIn('data-bs-theme="dark"] .highlight', css)
         self.assertIn('data-bs-theme="light"] .highlight', css)
+
+    def test_natural_sort_key_orders_numbered_files_naturally(self) -> None:
+        self.assertEqual(
+            sorted(("sample10.py", "sample2.py", "sample1.py"), key=natural_sort_key),
+            ["sample1.py", "sample2.py", "sample10.py"],
+        )
+
+    def test_snippet_page_has_breadcrumbs_and_mobile_panel_tabs(self) -> None:
+        client = app.test_client()
+        with app.app_context():
+            document = next(doc for doc in get_documents() if doc.path == "CP/LeetCode/Python/1.py")
+
+        response = client.get(f"/view/{quote(document.path, safe='/')}")
+        page = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('aria-label="breadcrumb"', page)
+        self.assertIn("CP", page)
+        self.assertIn('data-panel="code-panel"', page)
+        self.assertIn('data-panel="output-panel"', page)
+        self.assertIn('querySelector(\'.highlight td.code pre\')', page)
 
     def test_pages_render_and_snippet_actions_work(self) -> None:
         client = app.test_client()
