@@ -121,18 +121,34 @@ def stats_page():
     return render_template("stats.html", stats=site_stats(get_documents()))
 
 
-def code_to_html(code: str, filename: str) -> tuple[str, str]:
+def lexer_for(filename: str):
     lang_tp_lex = {
         "py": pygments.lexers.Python3Lexer,
         "java": pygments.lexers.JavaLexer,
         "c": pygments.lexers.CLexer,
-        "cpp": pygments.lexers.CLexer,
+        "cpp": pygments.lexers.CppLexer,
         "js": pygments.lexers.JavascriptLexer,
+        "go": pygments.lexers.GoLexer,
     }
+    return lang_tp_lex.get(filename.rsplit(".", 1)[-1].casefold(), pygments.lexers.TextLexer)()
 
-    lexer = lang_tp_lex.get(filename.rsplit(".", 1)[-1], pygments.lexers.TextLexer)
-    formatter = HtmlFormatter(style="colorful")
-    return pygments.highlight(code, lexer(), formatter), formatter.get_style_defs()
+
+def code_to_html(code: str, filename: str) -> tuple[str, str]:
+    formatter_options = {
+        "linenos": "table",
+        "lineanchors": "L",
+        "anchorlinenos": True,
+        "linespans": "code-line",
+    }
+    formatter = HtmlFormatter(style="github-dark", **formatter_options)
+    html = pygments.highlight(code, lexer_for(filename), formatter)
+    html = html.replace("#L-", "#L").replace('id="L-', 'id="L').replace('name="L-', 'name="L')
+
+    dark_css = formatter.get_style_defs('html[data-bs-theme="dark"] .highlight')
+    light_css = HtmlFormatter(style="friendly", **formatter_options).get_style_defs(
+        'html[data-bs-theme="light"] .highlight',
+    )
+    return html, f"{dark_css}\n{light_css}"
 
 
 @app.route("/tio/", methods=["POST"])

@@ -1,33 +1,30 @@
-/* Theme: Auto (follow the OS) -> Light -> Dark.  Loaded in <head> so the right theme is
+/* Theme: Dark -> Light. Loaded in <head> so the right theme is
    set before first paint (no white flash). */
 (function () {
     'use strict';
 
     var KEY = 'theme';
-    var ORDER = ['auto', 'light', 'dark'];
-    var ICONS = { auto: 'fa-adjust', light: 'fa-sun', dark: 'fa-moon' };
-    var LABELS = { auto: 'Theme: follow system', light: 'Theme: light', dark: 'Theme: dark' };
+    var ORDER = ['dark', 'light'];
+    var ICONS = { light: 'fa-sun', dark: 'fa-moon' };
+    var LABELS = { light: 'Theme: light', dark: 'Theme: dark' };
     var root = document.documentElement;
-    var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
     function read() {
         try {
             var value = localStorage.getItem(KEY);
-            return ORDER.indexOf(value) > -1 ? value : 'auto';
+            return ORDER.indexOf(value) > -1 ? value : 'dark';
         } catch (e) {
-            return 'auto';
+            return 'dark';
         }
     }
 
     function write(value) {
         try {
-            if (value === 'auto') localStorage.removeItem(KEY);
-            else localStorage.setItem(KEY, value);
+            localStorage.setItem(KEY, value);
         } catch (e) { /* storage blocked: the choice just won't persist */ }
     }
 
     function resolve(pref) {
-        if (pref === 'auto') return media && media.matches ? 'dark' : 'light';
         return pref;
     }
 
@@ -62,9 +59,4 @@
         apply(next);
     });
 
-    function onSystemChange() { if (read() === 'auto') apply('auto'); }
-    if (media) {
-        if (media.addEventListener) media.addEventListener('change', onSystemChange);
-        else if (media.addListener) media.addListener(onSystemChange);
-    }
 })();
