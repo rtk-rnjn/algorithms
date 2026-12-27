@@ -12,7 +12,7 @@ from flask import abort, redirect, render_template, request, send_file, url_for
 from pygments.formatters import HtmlFormatter
 
 from server import app
-from server.catalog import find_document, get_documents, list_directory, site_stats
+from server.catalog import find_document, find_language_versions, get_documents, list_directory, site_stats
 from server.forms import SearchForm
 from server.search import LANGUAGE_NAMES, resolve_collection, resolve_language
 from server.utils import Tio, parse_output
@@ -68,6 +68,7 @@ def view(subpath: str):
         crumbs=crumbs,
         previous=siblings[sibling_index - 1] if sibling_index > 0 else None,
         next=siblings[sibling_index + 1] if sibling_index + 1 < len(siblings) else None,
+        language_versions=find_language_versions(document),
         code_querystring=urllib.parse.quote(document.code),
         pythontutor_url=get_pythontutor_url(document.code, document.language),
         parent=document.directory or None,

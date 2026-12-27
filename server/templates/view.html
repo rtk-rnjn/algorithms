@@ -82,6 +82,18 @@
                 <li class="breadcrumb-item active text-break" aria-current="page">{{ path.rsplit('/', 1)[-1] }}</li>
             </ol>
         </nav>
+        {% if language_versions|length > 1 %}
+            <ul class="nav nav-tabs mb-3" aria-label="Algorithm language versions">
+                {% for version in language_versions %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if version.path == path }}" href="{{ url_for('view', subpath=version.path) }}"
+                           {% if version.path == path %}aria-current="page"{% endif %}>
+                            {{ version.language | language_name }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
             <a href="{{ url_for('browse', subpath=parent) }}" class="btn btn-sm btn-outline-secondary" aria-label="Back to folder">
                 <i class="fas fa-arrow-left"></i>
